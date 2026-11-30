@@ -7,10 +7,12 @@ import ProjectCard, { type ProjectCardSize } from "../ui/ProjectCard";
 import ArchitectureModal from "../ui/ArchitectureModal";
 import { GithubIcon } from "../ui/SocialIcons";
 
-// Flagship first and wide; a lone card left over at the end runs full width.
+// Flagship first and wide; balance trailing cards so rows stay filled across breakpoints.
 const sizeFor = (i: number, n: number): ProjectCardSize => {
   if (i === 0) return "wide";
-  if (i === n - 1 && (n - 2) % 3 === 1) return "full";
+  const rem = (n - 2) % 3;
+  if (rem === 1 && i === n - 1) return "full";
+  if (rem === 2 && i >= n - 2) return "half";
   return "narrow";
 };
 

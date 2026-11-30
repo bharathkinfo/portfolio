@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { Project } from "@/types";
 import TechBadge from "./TechBadge";
 import MagneticButton from "./MagneticButton";
@@ -264,27 +265,45 @@ export default function ArchitectureModal({ project, isOpen, onClose }: Architec
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 </div>
-                <div className="relative bg-porcelain">
-                  {iframeLoading && (
-                    <div
-                      aria-live="polite"
-                      className="absolute inset-0 grid place-items-center text-sm text-muted pointer-events-none"
-                    >
-                      Loading live preview…
-                    </div>
+                <div className="relative bg-porcelain aspect-[16/10] sm:aspect-auto sm:h-[60dvh]">
+                  {project.image && (iframeLoading || project.iframeBlocked) && (
+                    <Image
+                      src={project.image}
+                      alt={`${project.title} live website preview`}
+                      fill
+                      sizes="(max-width: 896px) 95vw, 830px"
+                      className="object-cover object-top"
+                    />
                   )}
-                  <iframe
-                    src={project.demoUrl}
-                    title={`${project.title} live preview`}
-                    onLoad={() => setLoadedUrl(project.demoUrl ?? null)}
-                    className="relative w-full h-[60vh] border-0 bg-transparent"
-                    sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                    loading="lazy"
-                  />
+                  {!project.iframeBlocked && (
+                    <>
+                      {iframeLoading && (
+                        <div
+                          aria-live="polite"
+                          className="absolute bottom-3 left-3 z-10 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-ink shadow-sm backdrop-blur-sm pointer-events-none"
+                        >
+                          Loading interactive embed…
+                        </div>
+                      )}
+                      <iframe
+                        src={project.demoUrl}
+                        title={`${project.title} live preview`}
+                        onLoad={() => setLoadedUrl(project.demoUrl ?? null)}
+                        className={cn(
+                          "relative w-full h-full border-0",
+                          iframeLoading ? "bg-transparent" : "bg-white"
+                        )}
+                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                        loading="lazy"
+                      />
+                    </>
+                  )}
                 </div>
               </div>
               <p className="mt-3 text-sm text-muted">
-                Some sites block being shown inside another page. If the preview stays blank, open it in a new tab.
+                {project.iframeBlocked
+                  ? "This site restricts third-party iframe embedding, so a live snapshot is shown above. Open it in a new tab to browse interactively."
+                  : "If the interactive embed takes a moment to wake up, a preview snapshot stays visible until it finishes loading."}
               </p>
             </div>
           ) : (

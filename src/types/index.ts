@@ -18,6 +18,7 @@ export interface Project {
   demoUrl?: string;
   githubUrl?: string;
   image?: string;
+  iframeBlocked?: boolean;
   accentColor: string;
   icon?: string;
 }

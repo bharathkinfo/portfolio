@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
+import Image from "next/image";
 import {
   motion,
   useMotionValue,
@@ -14,13 +15,20 @@ import { ArrowUpRight } from "lucide-react";
 import { liquidStyle } from "@/utils/liquid";
 import { cn } from "@/utils/cn";
 
-export type ProjectCardSize = "wide" | "narrow" | "full";
+export type ProjectCardSize = "wide" | "narrow" | "half" | "full";
 
 interface ProjectCardProps {
   project: Project;
   size: ProjectCardSize;
   onOpenModal: (project: Project) => void;
 }
+
+const IMAGE_SIZES: Record<ProjectCardSize, string> = {
+  wide: "(max-width: 767px) 92vw, (max-width: 1023px) 90vw, 720px",
+  half: "(max-width: 767px) 92vw, (max-width: 1023px) 44vw, 540px",
+  narrow: "(max-width: 767px) 92vw, (max-width: 1023px) 44vw, 350px",
+  full: "(max-width: 767px) 92vw, 440px",
+};
 
 export default function ProjectCard({ project, size, onOpenModal }: ProjectCardProps) {
   const ref = useRef<HTMLElement>(null);
@@ -50,8 +58,9 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
     py.set(0.5);
   };
 
-  const isBig = size !== "narrow";
+  const isBig = size === "wide" || size === "full";
   const titleId = `project-${project.id}`;
+  const hostLabel = project.demoUrl?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
   return (
     <motion.article
@@ -65,15 +74,16 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
         isBig ? "rounded-[var(--radius-glass)]" : "rounded-[var(--radius-tile)]",
         size === "full" ? "flex-col md:flex-row" : "flex-col",
         size === "wide" && "md:col-span-2 lg:col-span-4",
+        size === "half" && "md:col-span-1 lg:col-span-3",
         size === "narrow" && "md:col-span-1 lg:col-span-2",
         size === "full" && "md:col-span-2 lg:col-span-6"
       )}
     >
-      {/* Liquid echo of the hero — background isolated separately so the Live link stays clickable above the stretched card button */}
+      {/* Liquid echo + framed website preview */}
       <div
         className={cn(
-          "relative shrink-0 overflow-hidden",
-          size === "full" ? "h-44 md:h-auto md:w-[38%]" : isBig ? "h-56 sm:h-64" : "h-36"
+          "relative shrink-0 overflow-hidden flex flex-col justify-between",
+          size === "full" && "md:w-[44%]"
         )}
       >
         <div
@@ -81,7 +91,8 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
           className="liquid-chip absolute inset-0"
           aria-hidden="true"
         />
-        <div className="relative flex items-center justify-between gap-2 p-4">
+
+        <div className="relative flex items-center justify-between gap-2 p-4 pb-3">
           <span className="rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-ink">
             {project.category}
           </span>
@@ -98,13 +109,42 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
             </a>
           )}
         </div>
-        {isBig && (
-          <p
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 left-5 pb-1 font-display font-extrabold text-white/90 text-[clamp(3rem,7vw,5.5rem)] leading-none mix-blend-overlay select-none"
-          >
-            {project.title.split(" ")[0]}
-          </p>
+
+        {project.image ? (
+          <div className="relative px-4 pt-1">
+            <div className="rounded-t-xl overflow-hidden border border-b-0 border-white/85 bg-white shadow-[0_14px_30px_-10px_rgba(23,21,46,0.35)]">
+              <div className="h-5 px-2.5 flex items-center gap-1.5 border-b border-line bg-white/95">
+                <span className="flex items-center gap-1" aria-hidden="true">
+                  <span className="w-1.5 h-1.5 rounded-full bg-ink/20" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-ink/20" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-ink/20" />
+                </span>
+                {hostLabel && (
+                  <span className="text-[10px] text-muted truncate ml-1">{hostLabel}</span>
+                )}
+              </div>
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-porcelain-deep">
+                <Image
+                  src={project.image}
+                  alt={`${project.title} website preview`}
+                  fill
+                  sizes={IMAGE_SIZES[size]}
+                  className="object-cover object-top transition-transform duration-500 ease-liquid group-hover:scale-[1.03]"
+                />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className={cn("relative", isBig ? "h-44 sm:h-52" : "h-24")}>
+            {isBig && (
+              <p
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-3 left-5 pb-1 font-display font-extrabold text-white/90 text-[clamp(3rem,7vw,5.5rem)] leading-none mix-blend-overlay select-none"
+              >
+                {project.title.split(" ")[0]}
+              </p>
+            )}
+          </div>
         )}
       </div>
 
