@@ -5,7 +5,7 @@ import { portfolioData } from "@/data/portfolioData";
 // scanning, so it stays flat and quiet next to the project cards above.
 export default function SkillsMatrix() {
   return (
-    <section id="skills" className="relative z-10 py-24 sm:py-32 px-5 sm:px-8">
+    <section id="skills" className="relative z-10 scroll-mt-20 py-24 sm:py-32 px-5 sm:px-8">
       <div className="max-w-6xl mx-auto">
         <div className="grid md:grid-cols-[1.4fr_1fr] gap-6 items-end mb-14">
           <h2 className="section-title">Tools I use daily</h2>

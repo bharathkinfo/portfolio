@@ -19,7 +19,7 @@ export default function Footer() {
     <footer className="relative z-10 px-5 sm:px-8 pb-10 pt-6">
       <div className="max-w-6xl mx-auto border-t border-line pt-8 flex flex-col sm:flex-row items-center justify-between gap-6 text-sm text-muted">
         <p>
-          © {new Date().getFullYear()} {personal.name}. Designed and built in {personal.location.split(",")[0]}.
+          © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {personal.name}. Designed and built in {personal.location.split(",")[0]}.
         </p>
 
         <div className="flex items-center gap-2">

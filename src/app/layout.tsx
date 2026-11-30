@@ -17,16 +17,18 @@ const instrument = Instrument_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Bharath K | AI Engineer & Full-Stack Developer",
+  title: "Bharath K | Generative AI Engineer & Full-Stack Developer",
   description:
-    "Portfolio of Bharath K. I build scalable MERN & Next.js web applications, AI automation workflows, and IoT solutions.",
+    "Portfolio of Bharath K, Generative AI engineer and full-stack developer. I build RAG-based AI agents, FastAPI and Node.js backends, and AI hardware like B-Smart Glass.",
   keywords: [
     "Bharath K",
     "Full Stack Developer",
     "Next.js Developer",
     "MERN Stack",
     "AI Automation",
-    "Make.com",
+    "LangGraph",
+    "RAG",
+    "FastAPI",
     "Freelancer",
     "Karur",
     "Tamil Nadu",
@@ -34,9 +36,9 @@ export const metadata: Metadata = {
   ],
   metadataBase: new URL("https://bharathk.online"),
   openGraph: {
-    title: "Bharath K | AI Engineer & Full-Stack Developer",
+    title: "Bharath K | Generative AI Engineer & Full-Stack Developer",
     description:
-      "Portfolio of Bharath K. I build scalable MERN & Next.js web applications, AI automation workflows, and IoT solutions.",
+      "Portfolio of Bharath K, Generative AI engineer and full-stack developer. I build RAG-based AI agents, FastAPI and Node.js backends, and AI hardware like B-Smart Glass.",
     url: "https://bharathk.online",
     type: "website",
   },
@@ -57,6 +59,12 @@ export default function RootLayout({
       className={`${bricolage.variable} ${instrument.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-porcelain text-ink">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-indigo focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <SmoothScroll>
           {children}
           <AIChatbot />

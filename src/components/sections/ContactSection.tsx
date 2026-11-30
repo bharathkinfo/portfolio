@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { portfolioData } from "@/data/portfolioData";
 import MagneticButton from "../ui/MagneticButton";
-import { Copy, Check, Send, Phone, MessageCircle, ArrowUpRight } from "lucide-react";
+import { Copy, Check, Send, Phone, MessageCircle, ArrowUpRight, AlertCircle } from "lucide-react";
 
 const field =
-  "w-full px-4 py-3.5 rounded-2xl bg-white border border-line text-ink placeholder:text-muted focus:outline-none focus:border-indigo focus:ring-4 focus:ring-indigo/15 transition";
+  "w-full px-4 py-3.5 rounded-2xl bg-white border border-ink/25 hover:border-ink/40 text-ink placeholder:text-muted focus:outline-none focus:border-indigo focus:ring-4 focus:ring-indigo/15 transition";
 
 export default function ContactSection() {
   const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_KEY || "xpwzgqky";
@@ -19,11 +19,25 @@ export default function ContactSection() {
     message: "",
   });
   const [customStatus, setCustomStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(portfolioData.personal.email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(portfolioData.personal.email);
+      setCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Clipboard API unavailable (non-HTTPS or permission denied)
+    }
   };
 
   const handleCustomSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -33,6 +47,7 @@ export default function ContactSection() {
     const resetOnSuccess = () => {
       setCustomStatus("success");
       setFormData({ name: "", email: "", subject: "", message: "" });
+      requestAnimationFrame(() => successRef.current?.focus());
     };
 
     // 1. Our own email API route (/api/contact) — Resend or SMTP
@@ -90,7 +105,7 @@ export default function ContactSection() {
       setFormData({ ...formData, [key]: e.target.value });
 
   return (
-    <section id="contact" className="relative z-10 py-24 sm:py-32 px-5 sm:px-8">
+    <section id="contact" className="relative z-10 scroll-mt-20 py-24 sm:py-32 px-5 sm:px-8">
       <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.1fr] gap-12 lg:gap-16 items-start">
         {/* ── Left: the direct way ── */}
         <div>
@@ -108,6 +123,7 @@ export default function ContactSection() {
               {personal.email}
             </a>
             <button
+              type="button"
               onClick={handleCopyEmail}
               className="w-10 h-10 rounded-full grid place-items-center border border-line bg-white text-ink-soft hover:text-ink transition-colors cursor-pointer"
               aria-label={copied ? "Email copied" : "Copy email address"}
@@ -155,22 +171,28 @@ export default function ContactSection() {
           <AnimatePresence mode="wait" initial={false}>
             {customStatus === "success" ? (
               <motion.div
+                ref={successRef}
                 key="sent"
+                tabIndex={-1}
                 initial={{ opacity: 0, scale: 0.97 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
-                className="py-10 text-center"
+                className="py-10 text-center focus:outline-none"
                 role="status"
               >
                 <div className="w-14 h-14 mx-auto rounded-full bg-emerald grid place-items-center text-white">
-                  <Check className="w-6 h-6" />
+                  <Check className="w-6 h-6" aria-hidden="true" />
                 </div>
                 <h3 className="mt-5 font-display text-2xl font-bold text-ink">Message sent</h3>
                 <p className="mt-2 text-ink-soft max-w-sm mx-auto">
                   It&apos;s in Bharath&apos;s inbox. You&apos;ll hear back soon.
                 </p>
                 <button
-                  onClick={() => setCustomStatus("idle")}
+                  type="button"
+                  onClick={() => {
+                    setCustomStatus("idle");
+                    requestAnimationFrame(() => nameInputRef.current?.focus());
+                  }}
                   className="mt-6 px-5 py-2.5 rounded-full border border-line bg-white text-sm font-medium text-ink hover:border-indigo/40 transition-colors cursor-pointer"
                 >
                   Send another message
@@ -188,8 +210,9 @@ export default function ContactSection() {
                 <h3 className="font-display text-2xl font-bold tracking-tight text-ink">Or send a message</h3>
 
                 {customStatus === "error" && (
-                  <p role="alert" className="p-4 rounded-2xl bg-saffron-wash text-ink text-sm">
-                    Your message couldn&apos;t be sent. Email {personal.email} directly or use WhatsApp.
+                  <p role="alert" className="p-4 rounded-2xl bg-saffron-wash text-ink text-sm flex items-start gap-2.5">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-ink" aria-hidden="true" />
+                    <span>Your message couldn&apos;t be sent. Email {personal.email} directly or use WhatsApp.</span>
                   </p>
                 )}
 
@@ -198,7 +221,7 @@ export default function ContactSection() {
                     <label htmlFor="name" className="text-sm font-medium text-ink">
                       Name
                     </label>
-                    <input id="name" name="name" type="text" required autoComplete="name" value={formData.name} onChange={update("name")} placeholder="Priya Raman" className={field} />
+                    <input ref={nameInputRef} id="name" name="name" type="text" required autoComplete="name" value={formData.name} onChange={update("name")} placeholder="Priya Raman" className={field} />
                   </div>
                   <div className="space-y-2">
                     <label htmlFor="email" className="text-sm font-medium text-ink">

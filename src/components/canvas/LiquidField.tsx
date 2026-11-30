@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { cn } from "@/utils/cn";
 import {
   Mesh,
   OrthographicCamera,
@@ -131,18 +132,27 @@ const hexToVec3 = (hex: string) => {
 
 export default function LiquidField({ className = "" }: { className?: string }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const [webglFailed, setWebglFailed] = useState(false);
+  const fallbackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const host = hostRef.current;
+    const fallback = fallbackRef.current;
     if (!host) return;
 
     let renderer: WebGLRenderer;
     try {
       renderer = new WebGLRenderer({ antialias: false, alpha: false, powerPreference: "low-power" });
     } catch {
-      setWebglFailed(true);
+      if (fallback) {
+        fallback.hidden = false;
+        fallback.style.display = "";
+      }
       return;
+    }
+
+    if (fallback) {
+      fallback.hidden = true;
+      fallback.style.display = "none";
     }
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -227,14 +237,12 @@ export default function LiquidField({ className = "" }: { className?: string }) 
   }, []);
 
   return (
-    <div ref={hostRef} className={`relative overflow-hidden ${className}`}>
-      {webglFailed && (
-        <div aria-hidden="true" className="absolute inset-0">
-          <div className="absolute -right-[10%] top-[5%] w-[60%] aspect-square rounded-full bg-indigo/40 blur-3xl animate-drift" />
-          <div className="absolute right-[15%] bottom-0 w-[45%] aspect-square rounded-full bg-saffron/50 blur-3xl animate-drift [animation-delay:-6s]" />
-          <div className="absolute right-[40%] top-[30%] w-[25%] aspect-square rounded-full bg-emerald/25 blur-3xl animate-drift [animation-delay:-12s]" />
-        </div>
-      )}
+    <div ref={hostRef} className={cn("relative overflow-hidden", className)}>
+      <div ref={fallbackRef} aria-hidden="true" className="absolute inset-0">
+        <div className="absolute -right-[10%] top-[5%] w-[60%] aspect-square rounded-full bg-indigo/40 blur-3xl motion-safe:animate-drift" />
+        <div className="absolute right-[15%] bottom-0 w-[45%] aspect-square rounded-full bg-saffron/50 blur-3xl motion-safe:animate-drift [animation-delay:-6s]" />
+        <div className="absolute right-[40%] top-[30%] w-[25%] aspect-square rounded-full bg-emerald/25 blur-3xl motion-safe:animate-drift [animation-delay:-12s]" />
+      </div>
     </div>
   );
 }

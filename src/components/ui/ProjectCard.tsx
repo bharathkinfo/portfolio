@@ -64,20 +64,24 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
         "group relative glass overflow-hidden flex",
         isBig ? "rounded-[var(--radius-glass)]" : "rounded-[var(--radius-tile)]",
         size === "full" ? "flex-col md:flex-row" : "flex-col",
-        size === "wide" && "lg:col-span-4",
-        size === "narrow" && "lg:col-span-2",
-        size === "full" && "lg:col-span-6"
+        size === "wide" && "md:col-span-2 lg:col-span-4",
+        size === "narrow" && "md:col-span-1 lg:col-span-2",
+        size === "full" && "md:col-span-2 lg:col-span-6"
       )}
     >
-      {/* Liquid echo of the hero — the card's signature */}
+      {/* Liquid echo of the hero — background isolated separately so the Live link stays clickable above the stretched card button */}
       <div
-        style={liquidStyle(project.accentColor)}
         className={cn(
-          "liquid-chip relative shrink-0",
+          "relative shrink-0 overflow-hidden",
           size === "full" ? "h-44 md:h-auto md:w-[38%]" : isBig ? "h-56 sm:h-64" : "h-36"
         )}
       >
-        <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
+        <div
+          style={liquidStyle(project.accentColor)}
+          className="liquid-chip absolute inset-0"
+          aria-hidden="true"
+        />
+        <div className="relative flex items-center justify-between gap-2 p-4">
           <span className="rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-ink">
             {project.category}
           </span>
@@ -86,7 +90,7 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
               href={project.demoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="relative z-20 inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white hover:bg-indigo transition-colors"
+              className="relative z-20 inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1.5 min-h-7 text-xs font-semibold text-white hover:bg-indigo transition-colors"
               aria-label={`Open ${project.title} live site in a new tab`}
             >
               Live
@@ -97,7 +101,7 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
         {isBig && (
           <p
             aria-hidden="true"
-            className="absolute bottom-3 left-5 font-display font-extrabold text-white/90 text-[clamp(3rem,7vw,5.5rem)] leading-none mix-blend-overlay select-none"
+            className="pointer-events-none absolute bottom-3 left-5 pb-1 font-display font-extrabold text-white/90 text-[clamp(3rem,7vw,5.5rem)] leading-none mix-blend-overlay select-none"
           >
             {project.title.split(" ")[0]}
           </p>
@@ -114,6 +118,7 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
         >
           {/* Stretched button: the whole card opens the case study */}
           <button
+            type="button"
             onClick={() => onOpenModal(project)}
             className="text-left cursor-pointer after:absolute after:inset-0 after:z-10 after:content-[''] focus-visible:outline-none"
           >
@@ -155,10 +160,10 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
         />
       )}
 
-      {/* Keyboard focus ring for the stretched button */}
+      {/* Keyboard focus ring for the stretched button — inset so overflow-hidden never clips it */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[inherit] ring-2 ring-indigo ring-offset-2 ring-offset-porcelain opacity-0 group-has-[button:focus-visible]:opacity-100"
+        className="pointer-events-none absolute inset-0 rounded-[inherit] ring-inset ring-[3px] ring-indigo opacity-0 group-has-[button:focus-visible]:opacity-100 forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2"
       />
     </motion.article>
   );

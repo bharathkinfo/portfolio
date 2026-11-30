@@ -43,7 +43,7 @@ export default function HeroSection() {
         variants={container}
         initial="hidden"
         animate="show"
-        className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-32 pb-20 grid lg:grid-cols-[1.25fr_1fr] gap-12 lg:gap-6 items-center"
+        className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-28 sm:pt-32 pb-24 sm:pb-28 grid lg:grid-cols-[1.25fr_1fr] gap-12 lg:gap-6 items-center"
       >
         {/* ── Text ── */}
         <div className="max-w-2xl">
@@ -58,7 +58,7 @@ export default function HeroSection() {
             {personal.availabilityStatus}
           </motion.p>
 
-          <h1 className="font-display font-extrabold text-ink text-[clamp(4.25rem,13vw,9.75rem)]">
+          <h1 className="font-display font-extrabold text-ink text-[clamp(3.25rem,13vw,9.75rem)]">
             <motion.span variants={rise} className="block">
               Bharath
             </motion.span>
@@ -146,16 +146,17 @@ export default function HeroSection() {
             </div>
           </div>
 
-          <div className="glass absolute -bottom-2 -left-4 sm:-left-10 rounded-2xl px-4 py-3 max-w-[14rem]">
+          <div className="glass bg-white/85 absolute -bottom-4 left-1/2 -translate-x-1/2 sm:translate-x-0 sm:-bottom-2 sm:-left-10 rounded-2xl px-4 py-3 w-max max-w-[14rem]">
             <p className="font-display text-2xl font-bold text-ink leading-none">
               {portfolioData.projects.filter((p) => p.demoUrl).length}
             </p>
-            <p className="text-xs text-muted mt-1">live products, from AI agents to billing systems</p>
+            <p className="text-xs text-ink-soft mt-1">live products, from AI agents to billing systems</p>
           </div>
         </motion.div>
       </motion.div>
 
       <button
+        type="button"
         onClick={() => scrollToTarget("#projects")}
         className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 w-11 h-11 rounded-full glass grid place-items-center text-ink-soft hover:text-ink transition-colors cursor-pointer"
         aria-label="Scroll to projects"

@@ -26,7 +26,7 @@ export default function ExperienceTimeline() {
   ];
 
   return (
-    <section id="experience" className="relative z-10 py-24 sm:py-32 px-5 sm:px-8">
+    <section id="experience" className="relative z-10 scroll-mt-20 py-24 sm:py-32 px-5 sm:px-8">
       <div className="max-w-6xl mx-auto">
         <div className="grid md:grid-cols-[1.4fr_1fr] gap-6 items-end mb-14">
           <h2 className="section-title">Where I&apos;ve worked</h2>
@@ -39,22 +39,26 @@ export default function ExperienceTimeline() {
           {items.map((item, i) => (
             <li
               key={item.key}
-              className="grid md:grid-cols-[12rem_1fr] gap-3 md:gap-12 pb-12 last:pb-0"
+              className="relative grid md:grid-cols-[12rem_1fr] gap-2 md:gap-12 pb-12 last:pb-0"
             >
-              <p className="text-sm font-medium text-muted md:text-right md:pt-1.5">{item.period}</p>
-
-              <div className="relative pl-8 md:pl-10">
-                {/* line + node */}
+              {/* line + node anchored on li so mobile & desktop stay continuous */}
+              {i < items.length - 1 && (
                 <span
                   aria-hidden="true"
-                  className={`absolute left-[7px] top-3 w-px bg-line ${i === items.length - 1 ? "h-0" : "-bottom-12"}`}
+                  className="absolute left-[7px] md:left-[calc(15rem+7px)] top-3 -bottom-1.5 w-px bg-line"
                 />
-                <span
-                  aria-hidden="true"
-                  className="absolute left-0 top-1.5 w-[15px] h-[15px] rounded-full ring-4 ring-porcelain"
-                  style={{ backgroundColor: item.accent }}
-                />
+              )}
+              <span
+                aria-hidden="true"
+                className="absolute left-0 md:left-[15rem] top-1.5 w-[15px] h-[15px] rounded-full ring-4 ring-porcelain"
+                style={{ backgroundColor: item.accent }}
+              />
 
+              <p className="pl-8 md:pl-0 text-sm font-medium text-muted md:text-right md:pt-1.5">
+                {item.period}
+              </p>
+
+              <div className="pl-8 md:pl-10">
                 <h3 className="font-display text-2xl sm:text-[1.75rem] font-bold tracking-tight text-ink leading-tight">
                   {item.title}
                 </h3>

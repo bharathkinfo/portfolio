@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, ReactNode } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/utils/cn";
 
 interface MagneticButtonProps {
@@ -39,8 +39,10 @@ export default function MagneticButton({
   variant = "primary",
 }: MagneticButtonProps) {
   const [pos, setPos] = useState({ x: 0, y: 0 });
+  const reduce = useReducedMotion();
 
-  const onMove = (e: React.MouseEvent<HTMLElement>) => {
+  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (reduce || disabled || e.pointerType !== "mouse") return;
     const r = e.currentTarget.getBoundingClientRect();
     setPos({
       x: (e.clientX - (r.left + r.width / 2)) * 0.25,
@@ -50,9 +52,9 @@ export default function MagneticButton({
   const reset = () => setPos({ x: 0, y: 0 });
 
   const shared = {
-    onMouseMove: onMove,
-    onMouseLeave: reset,
-    animate: { x: pos.x, y: pos.y },
+    onPointerMove,
+    onPointerLeave: reset,
+    animate: reduce || disabled ? { x: 0, y: 0 } : { x: pos.x, y: pos.y },
     transition: { type: "spring" as const, stiffness: 180, damping: 15, mass: 0.12 },
     className: cn(base, variants[variant], className),
   };

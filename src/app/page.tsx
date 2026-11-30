@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-porcelain text-ink flex flex-col relative">
       <Navbar />
-      <main className="flex-grow">
+      <main id="main-content" tabIndex={-1} className="flex-grow focus:outline-none">
         <HeroSection />
         <FeaturedProjects />
         <AICapabilities />

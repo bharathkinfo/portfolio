@@ -26,11 +26,10 @@ export default function FeaturedProjects() {
 
   const close = () => {
     setModalOpen(false);
-    setTimeout(() => setSelectedProject(null), 300);
   };
 
   return (
-    <section id="projects" className="relative z-10 py-24 sm:py-32 px-5 sm:px-8">
+    <section id="projects" className="relative z-10 scroll-mt-20 py-24 sm:py-32 px-5 sm:px-8">
       <div className="max-w-6xl mx-auto">
         <div className="grid md:grid-cols-[1.4fr_1fr] gap-6 items-end mb-14">
           <h2 className="section-title">Selected work</h2>
@@ -40,7 +39,7 @@ export default function FeaturedProjects() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-6 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5">
           {projects.map((project, i) => (
             <ProjectCard
               key={project.id}
