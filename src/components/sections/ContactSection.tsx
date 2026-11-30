@@ -4,10 +4,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { portfolioData } from "@/data/portfolioData";
 import MagneticButton from "../ui/MagneticButton";
-import { Copy, Check, Send, Phone, MessageCircle, ArrowUpRight, AlertCircle } from "lucide-react";
+import { Copy, Check, Send, MessageCircle, Mail, AlertCircle } from "lucide-react";
 
+// 16px font prevents iOS auto-zoom on input focus
 const field =
-  "w-full px-4 py-3.5 rounded-2xl bg-white border border-ink/25 hover:border-ink/40 text-ink placeholder:text-muted focus:outline-none focus:border-indigo focus:ring-4 focus:ring-indigo/15 transition";
+  "w-full px-4 py-3.5 rounded-2xl bg-white border border-ink/25 hover:border-ink/40 text-ink text-base placeholder:text-muted focus:outline-none focus:border-indigo focus:ring-4 focus:ring-indigo/15 transition";
 
 export default function ContactSection() {
   const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_KEY || "xpwzgqky";
@@ -36,7 +37,7 @@ export default function ContactSection() {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopied(false), 2500);
     } catch {
-      // Clipboard API unavailable (non-HTTPS or permission denied)
+      // Clipboard API unavailable
     }
   };
 
@@ -50,7 +51,7 @@ export default function ContactSection() {
       requestAnimationFrame(() => successRef.current?.focus());
     };
 
-    // 1. Our own email API route (/api/contact) — Resend or SMTP
+    // 1. Our own email API route
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -83,7 +84,7 @@ export default function ContactSection() {
       console.warn("Web3Forms unavailable:", err);
     }
 
-    // 3. Formspree — only report success when Formspree actually accepts it
+    // 3. Formspree
     try {
       const fsRes = await fetch(`https://formspree.io/f/${formspreeId}`, {
         method: "POST",
@@ -104,21 +105,47 @@ export default function ContactSection() {
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setFormData({ ...formData, [key]: e.target.value });
 
+  const whatsappUrl = `https://wa.me/${personal.phone.replace(/\D/g, "")}?text=${encodeURIComponent(
+    "Hi Bharath, I came across your portfolio and would like to connect."
+  )}`;
+
   return (
-    <section id="contact" className="relative z-10 scroll-mt-20 py-24 sm:py-32 px-5 sm:px-8">
-      <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.1fr] gap-12 lg:gap-16 items-start">
-        {/* ── Left: the direct way ── */}
+    <section id="contact" className="relative z-10 scroll-mt-20 py-16 md:py-24 lg:py-32 px-5 sm:px-8">
+      <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-16 items-start">
+
+        {/* ── Left: direct contact ── */}
         <div>
           <h2 className="section-title">Let&apos;s build something useful</h2>
-          <p className="lede mt-6">
+          <p className="lede mt-4 md:mt-6">
             Hiring for an AI or full-stack role, or have a product in mind? Email is fastest. I
             usually reply within a day.
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-2">
+          {/* ── Mobile: two large full-width CTA buttons ── */}
+          <div className="mt-6 md:mt-0 flex flex-col gap-3 lg:hidden">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-3 w-full min-h-[52px] rounded-2xl bg-emerald text-white text-base font-semibold hover:opacity-90 transition-opacity"
+            >
+              <MessageCircle className="w-5 h-5" aria-hidden="true" />
+              WhatsApp me
+            </a>
             <a
               href={`mailto:${personal.email}?subject=Role%20inquiry%20%2F%20project`}
-              className="font-display text-[clamp(1.35rem,3vw,2rem)] font-bold tracking-tight text-ink underline decoration-saffron decoration-[3px] underline-offset-[6px] hover:decoration-indigo transition-colors break-all"
+              className="flex items-center justify-center gap-3 w-full min-h-[52px] rounded-2xl bg-indigo text-white text-base font-semibold hover:bg-indigo-deep transition-colors"
+            >
+              <Mail className="w-5 h-5" aria-hidden="true" />
+              Email me
+            </a>
+          </div>
+
+          {/* Email address + copy button */}
+          <div className="mt-8 md:mt-10 flex flex-wrap items-center gap-2">
+            <a
+              href={`mailto:${personal.email}?subject=Role%20inquiry%20%2F%20project`}
+              className="font-display text-[clamp(1.1rem,3vw,2rem)] font-bold tracking-tight text-ink underline decoration-saffron decoration-[3px] underline-offset-[6px] hover:decoration-indigo transition-colors break-all"
             >
               {personal.email}
             </a>
@@ -135,11 +162,10 @@ export default function ContactSection() {
             </span>
           </div>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          {/* Desktop: WhatsApp + phone chips */}
+          <div className="hidden lg:flex mt-8 flex-wrap gap-3">
             <a
-              href={`https://wa.me/${personal.phone.replace(/\D/g, "")}?text=${encodeURIComponent(
-                "Hi Bharath, I came across your portfolio and would like to connect."
-              )}`}
+              href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-line text-sm font-medium text-ink hover:border-emerald/40 transition-colors"
@@ -147,26 +173,10 @@ export default function ContactSection() {
               <MessageCircle className="w-4 h-4 text-emerald" aria-hidden="true" />
               WhatsApp
             </a>
-            <a
-              href={`tel:${personal.phone.replace(/\s/g, "")}`}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-line text-sm font-medium text-ink hover:border-indigo/40 transition-colors"
-            >
-              <Phone className="w-4 h-4 text-indigo" aria-hidden="true" />
-              {personal.phone}
-            </a>
-            <a
-              href={personal.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-medium text-ink-soft hover:text-ink transition-colors"
-            >
-              View resume
-              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-            </a>
           </div>
         </div>
 
-        {/* ── Right: the form ── */}
+        {/* ── Right: form ── */}
         <div className="glass rounded-[var(--radius-glass)] p-6 sm:p-9">
           <AnimatePresence mode="wait" initial={false}>
             {customStatus === "success" ? (
@@ -218,16 +228,33 @@ export default function ContactSection() {
 
                 <div className="grid sm:grid-cols-2 gap-5">
                   <div className="space-y-2">
-                    <label htmlFor="name" className="text-sm font-medium text-ink">
-                      Name
-                    </label>
-                    <input ref={nameInputRef} id="name" name="name" type="text" required autoComplete="name" value={formData.name} onChange={update("name")} placeholder="Priya Raman" className={field} />
+                    <label htmlFor="name" className="text-sm font-medium text-ink">Name</label>
+                    <input
+                      ref={nameInputRef}
+                      id="name"
+                      name="name"
+                      type="text"
+                      required
+                      autoComplete="name"
+                      value={formData.name}
+                      onChange={update("name")}
+                      placeholder="Priya Raman"
+                      className={field}
+                    />
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="email" className="text-sm font-medium text-ink">
-                      Email
-                    </label>
-                    <input id="email" name="email" type="email" required autoComplete="email" value={formData.email} onChange={update("email")} placeholder="priya@company.com" className={field} />
+                    <label htmlFor="email" className="text-sm font-medium text-ink">Email</label>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      value={formData.email}
+                      onChange={update("email")}
+                      placeholder="priya@company.com"
+                      className={field}
+                    />
                   </div>
                 </div>
 
@@ -235,17 +262,36 @@ export default function ContactSection() {
                   <label htmlFor="subject" className="text-sm font-medium text-ink">
                     Subject <span className="font-normal text-muted">(optional)</span>
                   </label>
-                  <input id="subject" name="subject" type="text" value={formData.subject} onChange={update("subject")} placeholder="AI engineer role at Acme" className={field} />
+                  <input
+                    id="subject"
+                    name="subject"
+                    type="text"
+                    value={formData.subject}
+                    onChange={update("subject")}
+                    placeholder="AI engineer role at Acme"
+                    className={field}
+                  />
                 </div>
 
                 <div className="space-y-2">
-                  <label htmlFor="message" className="text-sm font-medium text-ink">
-                    Message
-                  </label>
-                  <textarea id="message" name="message" rows={5} required value={formData.message} onChange={update("message")} placeholder="What you're building, the role, and a good time to talk." className={`${field} resize-y custom-scrollbar`} />
+                  <label htmlFor="message" className="text-sm font-medium text-ink">Message</label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    rows={5}
+                    required
+                    value={formData.message}
+                    onChange={update("message")}
+                    placeholder="What you're building, the role, and a good time to talk."
+                    className={`${field} resize-y custom-scrollbar`}
+                  />
                 </div>
 
-                <MagneticButton type="submit" disabled={customStatus === "submitting"} className="w-full sm:w-auto">
+                <MagneticButton
+                  type="submit"
+                  disabled={customStatus === "submitting"}
+                  className="w-full min-h-[48px]"
+                >
                   {customStatus === "submitting" ? "Sending…" : "Send message"}
                   <Send className="w-4 h-4" aria-hidden="true" />
                 </MagneticButton>

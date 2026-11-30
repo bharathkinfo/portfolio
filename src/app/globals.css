@@ -91,6 +91,20 @@ body {
   text-wrap: balance;
 }
 
+/* Smaller section titles on mobile */
+@media (max-width: 767px) {
+  .section-title {
+    font-size: clamp(2rem, 9vw, 2.5rem);
+  }
+}
+
+/* Remove double focus ring on form inputs — keep outline for buttons/links */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
 .lede {
   color: var(--color-muted);
   font-size: 1.0625rem;
@@ -103,15 +117,15 @@ body {
    Frosted white over porcelain. The inner highlight + hairline give the
    "poured glass" edge; the soft coloured shadow keeps it light.          */
 .glass {
-  background: rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.44);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 0 rgba(23, 21, 46, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(23, 21, 46, 0.05),
     0 1px 2px rgba(23, 21, 46, 0.04),
-    0 18px 40px -24px rgba(75, 63, 216, 0.28);
+    0 18px 40px -24px rgba(75, 63, 216, 0.25);
 }
 
 .glass-solid {
@@ -200,9 +214,9 @@ body {
   inset: -35%;
   pointer-events: none;
   background:
-    radial-gradient(circle at 28% 28%, rgba(232, 163, 23, 0.72), transparent 56%),
-    radial-gradient(circle at 74% 72%, rgba(11, 117, 89, 0.65), transparent 58%);
-  filter: blur(8px);
+    radial-gradient(circle at 26% 26%, rgba(232, 163, 23, 0.9), transparent 58%),
+    radial-gradient(circle at 74% 74%, rgba(11, 117, 89, 0.82), transparent 60%);
+  filter: blur(7px);
 }
 @media (prefers-reduced-motion: no-preference) {
   .orb-glow {

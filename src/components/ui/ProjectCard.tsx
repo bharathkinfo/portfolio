@@ -30,6 +30,12 @@ const IMAGE_SIZES: Record<ProjectCardSize, string> = {
   full: "(max-width: 767px) 92vw, 440px",
 };
 
+// Detect coarse pointer (touch) — SSR-safe
+function isCoarsePointer(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(pointer: coarse)").matches;
+}
+
 export default function ProjectCard({ project, size, onOpenModal }: ProjectCardProps) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
@@ -48,7 +54,7 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
   );
 
   const onMove = (e: React.PointerEvent) => {
-    if (reduce || e.pointerType !== "mouse" || !ref.current) return;
+    if (reduce || e.pointerType !== "mouse" || isCoarsePointer() || !ref.current) return;
     const r = ref.current.getBoundingClientRect();
     px.set((e.clientX - r.left) / r.width);
     py.set((e.clientY - r.top) / r.height);
@@ -62,12 +68,20 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
   const titleId = `project-${project.id}`;
   const hostLabel = project.demoUrl?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
+  // On touch / reduced-motion, skip tilt style entirely
+  const tiltStyle = (reduce || isCoarsePointer()) ? undefined : { rotateX, rotateY, transformPerspective: 1100 };
+
   return (
     <motion.article
       ref={ref}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
-      style={reduce ? undefined : { rotateX, rotateY, transformPerspective: 1100 }}
+      style={tiltStyle}
+      // Scroll-entrance: subtle lift from below; reduced on mobile (no rotateX)
+      initial={reduce ? undefined : { opacity: 0, y: 32 }}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-10%" }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       aria-labelledby={titleId}
       className={cn(
         "group relative glass overflow-hidden flex",
@@ -83,7 +97,9 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
       <div
         className={cn(
           "relative shrink-0 overflow-hidden flex flex-col justify-between",
-          size === "full" && "md:w-[44%]"
+          size === "full" && "md:w-[44%]",
+          // Compact header height on mobile for non-flagship cards
+          !isBig && "h-28 md:h-auto"
         )}
       >
         <div
@@ -110,8 +126,9 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
           )}
         </div>
 
+        {/* Show browser preview only on big cards, or on md+ for compact ones */}
         {project.image ? (
-          <div className="relative px-4 pt-1">
+          <div className={cn("relative px-4 pt-1", !isBig && "hidden md:block")}>
             <div className="rounded-t-xl overflow-hidden border border-b-0 border-white/85 bg-white shadow-[0_14px_30px_-10px_rgba(23,21,46,0.35)]">
               <div className="h-5 px-2.5 flex items-center gap-1.5 border-b border-line bg-white/95">
                 <span className="flex items-center gap-1" aria-hidden="true">
@@ -135,7 +152,7 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
             </div>
           </div>
         ) : (
-          <div className={cn("relative", isBig ? "h-44 sm:h-52" : "h-24")}>
+          <div className={cn("relative", isBig ? "h-44 sm:h-52" : "h-16 md:h-24")}>
             {isBig && (
               <p
                 aria-hidden="true"
@@ -148,12 +165,12 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
         )}
       </div>
 
-      <div className="flex flex-col flex-1 p-6 sm:p-7">
+      <div className="flex flex-col flex-1 p-5 md:p-6 lg:p-7">
         <h3
           id={titleId}
           className={cn(
             "font-display font-bold tracking-tight text-ink leading-[1.05]",
-            isBig ? "text-3xl sm:text-4xl" : "text-2xl"
+            isBig ? "text-2xl md:text-3xl lg:text-4xl" : "text-xl md:text-2xl"
           )}
         >
           {/* Stretched button: the whole card opens the case study */}
@@ -165,24 +182,28 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
             {project.title}
           </button>
         </h3>
-        <p className="mt-2 text-sm text-muted">{project.subtitle}</p>
+        <p className="mt-1.5 text-sm text-muted">{project.subtitle}</p>
 
-        <p className={cn("mt-4 text-ink-soft leading-relaxed", isBig ? "text-base" : "text-sm line-clamp-3")}>
+        <p className={cn(
+          "mt-3 text-ink-soft leading-relaxed",
+          isBig ? "text-sm md:text-base" : "text-sm line-clamp-1 md:line-clamp-3"
+        )}>
           {project.tagline}
         </p>
 
-        <div className="mt-6 flex flex-wrap gap-1.5">
-          {project.techStack.slice(0, isBig ? 6 : 4).map((tech) => (
+        <div className="mt-4 md:mt-6 flex flex-wrap gap-1.5">
+          {/* Mobile compact cards: show 3 chips; big cards and desktop: existing limits */}
+          {project.techStack.slice(0, isBig ? 6 : 3).map((tech) => (
             <TechBadge key={tech} name={tech} accent={project.accentColor} />
           ))}
-          {project.techStack.length > (isBig ? 6 : 4) && (
+          {project.techStack.length > (isBig ? 6 : 3) && (
             <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs text-muted">
-              +{project.techStack.length - (isBig ? 6 : 4)} more
+              +{project.techStack.length - (isBig ? 6 : 3)} more
             </span>
           )}
         </div>
 
-        <span className="mt-auto pt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo">
+        <span className="mt-auto pt-5 md:pt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo">
           Read the case study
           <ArrowUpRight
             aria-hidden="true"
@@ -191,7 +212,7 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
         </span>
       </div>
 
-      {/* Moving glare that sells the glass under the tilt */}
+      {/* Moving glare */}
       {!reduce && (
         <motion.div
           aria-hidden="true"
@@ -200,7 +221,7 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
         />
       )}
 
-      {/* Keyboard focus ring for the stretched button — inset so overflow-hidden never clips it */}
+      {/* Keyboard focus ring */}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 rounded-[inherit] ring-inset ring-[3px] ring-indigo opacity-0 group-has-[button:focus-visible]:opacity-100 forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2"
