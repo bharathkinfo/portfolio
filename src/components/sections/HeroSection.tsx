@@ -70,8 +70,8 @@ export default function HeroSection() {
             variants={rise}
             className="mt-8 text-lg sm:text-xl leading-relaxed text-ink-soft max-w-[34ch] text-pretty"
           >
-            I build AI agents and the full-stack products around them: LangGraph workflows, real-time WebRTC systems and
-            web apps that ship.
+            I build RAG-based AI agents and the full-stack products around them, from FastAPI backends to an AI
+            wearable running on a Raspberry Pi.
           </motion.p>
 
           <motion.div variants={rise} className="mt-10 flex flex-wrap items-center gap-3">
