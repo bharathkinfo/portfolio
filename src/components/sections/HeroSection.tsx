@@ -18,6 +18,7 @@ const LiquidField = dynamic(() => import("../canvas/LiquidField"), {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+// One orchestrated page-load sequence; nothing else on the page auto-animates.
 const container: Variants = {
   hidden: {},
   show: { transition: { staggerChildren: 0.09, delayChildren: 0.15 } },
@@ -33,55 +34,22 @@ export default function HeroSection() {
   return (
     <section
       id="hero"
-      className="relative min-h-[100svh] flex items-start md:items-center overflow-hidden"
+      className="relative min-h-[100svh] flex items-center overflow-hidden"
     >
-      {/* The liquid — fills the section */}
+      {/* The liquid — fills the section, fades to porcelain behind the text */}
       <LiquidField className="absolute inset-0" />
 
       <motion.div
         variants={container}
         initial="hidden"
         animate="show"
-        className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-8 md:pt-12 lg:pt-20 pb-[calc(env(safe-area-inset-bottom)+120px)] md:pb-28 sm:pb-32 grid lg:grid-cols-[1.25fr_1fr] gap-6 lg:gap-6 lg:items-center"
+        className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-12 sm:pt-16 lg:pt-20 pb-28 sm:pb-32 grid lg:grid-cols-[1.25fr_1fr] gap-8 sm:gap-10 lg:gap-6 items-center"
       >
-        {/* ── Text column ── */}
+        {/* ── Text ── */}
         <div className="max-w-2xl">
-
-          {/* ── MOBILE ONLY: compact portrait + chip row ── */}
-          <motion.div
-            variants={rise}
-            className="flex items-center gap-4 mb-5 md:hidden"
-          >
-            {/* 96px portrait */}
-            <div className="relative shrink-0">
-              <div className="glass bg-white/85 rounded-full p-1">
-                <div className="relative w-24 h-24 rounded-full overflow-hidden bg-porcelain-deep">
-                  <Image
-                    src={personal.profileImg}
-                    alt="Portrait of Bharath K"
-                    fill
-                    priority
-                    className="object-cover object-top"
-                    sizes="96px"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Availability chip — wraps to 2 lines if needed */}
-            <p className="glass inline-flex items-start gap-2 pl-3 pr-4 py-2 rounded-2xl text-sm text-ink-soft leading-snug">
-              <span className="relative flex h-2 w-2 mt-1 shrink-0" aria-hidden="true">
-                <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald opacity-60" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald" />
-              </span>
-              {personal.availabilityStatus}
-            </p>
-          </motion.div>
-
-          {/* ── DESKTOP ONLY: availability chip ── */}
           <motion.p
             variants={rise}
-            className="hidden md:inline-flex glass items-center gap-2.5 pl-3 pr-4 py-1.5 rounded-full text-sm text-ink-soft mb-6 lg:mb-8"
+            className="glass inline-flex items-center gap-2.5 pl-3 pr-4 py-1.5 rounded-full text-sm text-ink-soft mb-6 lg:mb-8"
           >
             <span className="relative flex h-2 w-2" aria-hidden="true">
               <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald opacity-60" />
@@ -90,8 +58,7 @@ export default function HeroSection() {
             {personal.availabilityStatus}
           </motion.p>
 
-          {/* ── Name ── */}
-          <h1 className="font-display font-extrabold text-ink text-[clamp(3.5rem,18vw,4.75rem)] md:text-[clamp(3.25rem,13vw,9.75rem)] leading-[0.9]">
+          <h1 className="font-display font-extrabold text-ink text-[clamp(3.25rem,13vw,9.75rem)]">
             <motion.span variants={rise} className="block">
               Bharath
             </motion.span>
@@ -100,30 +67,16 @@ export default function HeroSection() {
             </motion.span>
           </h1>
 
-          {/* ── Role line (mobile only) ── */}
           <motion.p
             variants={rise}
-            className="mt-3 text-base text-ink-soft font-medium md:hidden"
-          >
-            {personal.title}
-          </motion.p>
-
-          {/* ── Intro paragraph ── */}
-          <motion.p
-            variants={rise}
-            className="mt-4 md:mt-8 text-base md:text-lg leading-relaxed text-ink-soft max-w-[34ch] text-pretty line-clamp-3 md:line-clamp-none"
+            className="mt-8 text-lg sm:text-xl leading-relaxed text-ink-soft max-w-[34ch] text-pretty"
           >
             I build AI agents and the full-stack products around them: LangGraph
             workflows, real-time WebRTC systems and web apps that ship.
           </motion.p>
 
-          {/* ── CTAs ── */}
-          <motion.div variants={rise} className="mt-6 md:mt-10 flex flex-wrap items-center gap-3">
-            <MagneticButton
-              onClick={() => scrollToTarget("#projects")}
-              variant="primary"
-              className="min-h-[48px]"
-            >
+          <motion.div variants={rise} className="mt-10 flex flex-wrap items-center gap-3">
+            <MagneticButton onClick={() => scrollToTarget("#projects")} variant="primary">
               See my work
               <ArrowDown className="w-4 h-4" aria-hidden="true" />
             </MagneticButton>
@@ -132,18 +85,15 @@ export default function HeroSection() {
               target="_blank"
               rel="noopener noreferrer"
               variant="secondary"
-              className="min-h-[48px]"
             >
-              <span className="md:hidden">Resume</span>
-              <span className="hidden md:inline">View resume</span>
+              View resume
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </MagneticButton>
           </motion.div>
 
-          {/* ── Location / GitHub / LinkedIn — DESKTOP ONLY ── */}
           <motion.div
             variants={rise}
-            className="hidden md:flex mt-12 flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted"
+            className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted"
           >
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="w-4 h-4" aria-hidden="true" />
@@ -170,13 +120,13 @@ export default function HeroSection() {
           </motion.div>
         </div>
 
-        {/* ── Large portrait lens — DESKTOP ONLY ── */}
+        {/* ── Portrait in a glass lens floating on the liquid ── */}
         <motion.div
           variants={{
             hidden: { opacity: 0, scale: 0.9 },
             show: { opacity: 1, scale: 1, transition: { duration: 1.2, ease: EASE, delay: 0.35 } },
           }}
-          className="relative hidden md:block justify-self-center lg:justify-self-end"
+          className="relative order-first lg:order-none justify-self-center lg:justify-self-end"
         >
           <div className="glass bg-white/85 rounded-full p-3 sm:p-4">
             <div className="relative w-56 h-56 sm:w-72 sm:h-72 lg:w-[22rem] lg:h-[22rem] rounded-full overflow-hidden bg-porcelain-deep">
@@ -186,7 +136,7 @@ export default function HeroSection() {
                 fill
                 priority
                 className="object-cover object-top"
-                sizes="(max-width: 1024px) 288px, 352px"
+                sizes="(max-width: 640px) 224px, (max-width: 1024px) 288px, 352px"
               />
               {/* lens highlight */}
               <div
@@ -195,11 +145,10 @@ export default function HeroSection() {
               />
             </div>
           </div>
-          {/* Opaque backing */}
+          {/* Opaque backing so the LiquidField doesn't bleed through the glass ring */}
           <div aria-hidden="true" className="absolute inset-0 rounded-full bg-porcelain -z-10 pointer-events-none" />
 
-          {/* Stat card */}
-          <div className="glass bg-white/85 absolute -bottom-4 -bottom-2 -left-10 rounded-2xl px-4 py-3 w-max max-w-[14rem]">
+          <div className="glass bg-white/85 absolute -bottom-4 left-1/2 -translate-x-1/2 sm:translate-x-0 sm:-bottom-2 sm:-left-10 rounded-2xl px-4 py-3 w-max max-w-[14rem]">
             <p className="font-display text-2xl font-bold text-ink leading-none">
               {portfolioData.projects.filter((p) => p.demoUrl).length}
             </p>
@@ -208,7 +157,6 @@ export default function HeroSection() {
         </motion.div>
       </motion.div>
 
-      {/* Scroll-down hint — desktop only */}
       <button
         type="button"
         onClick={() => scrollToTarget("#projects")}

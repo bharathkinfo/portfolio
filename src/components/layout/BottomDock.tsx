@@ -274,7 +274,7 @@ export default function BottomDock() {
             "min-w-[44px] min-h-[44px] md:min-w-[54px] md:h-[52px] px-1.5 md:px-2 py-1",
             isActive
               ? "text-ink font-semibold"
-              : "text-ink/80 hover:text-ink"
+              : "text-ink-soft hover:text-ink"
           )}
         >
           <Icon className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
@@ -306,7 +306,7 @@ export default function BottomDock() {
               : { type: "spring", damping: 26, stiffness: 320 }
           }
           style={{ transformOrigin: "bottom right" }}
-          className="pointer-events-auto absolute bottom-0 right-0 glass w-[min(240px,100%)] rounded-[1.5rem] p-2 flex flex-col gap-1"
+          className="pointer-events-auto absolute bottom-0 right-0 glass bg-white/85 w-[min(240px,calc(100vw-24px))] rounded-[1.5rem] p-2 flex flex-col gap-1"
         >
           {MOBILE_OVERFLOW_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -387,7 +387,7 @@ export default function BottomDock() {
         {/* Separate glass backing layer so open overlays above don't nest inside backdrop-filter */}
         <div
           aria-hidden="true"
-          className="glass absolute inset-0 rounded-full pointer-events-none"
+          className="glass bg-white/80 absolute inset-0 rounded-full pointer-events-none"
         />
 
         <nav
@@ -448,7 +448,7 @@ export default function BottomDock() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Open resume in a new tab"
-                className="flex flex-col items-center justify-center rounded-2xl min-w-[54px] h-[52px] px-2 py-1 text-ink/80 hover:text-ink transition-colors"
+                className="flex flex-col items-center justify-center rounded-2xl min-w-[54px] h-[52px] px-2 py-1 text-ink-soft hover:text-ink transition-colors"
               >
                 <FileText className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
                 <span className="text-[11px] leading-[1.15] mt-1 whitespace-nowrap">
@@ -473,7 +473,7 @@ export default function BottomDock() {
                 "flex md:hidden flex-col items-center justify-center rounded-2xl min-w-[44px] min-h-[44px] px-1.5 py-1 transition-colors cursor-pointer",
                 moreOpen || moreContainsActive
                   ? "text-ink font-semibold"
-                  : "text-ink/80 hover:text-ink"
+                  : "text-ink-soft hover:text-ink"
               )}
             >
               <Ellipsis className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
@@ -488,7 +488,7 @@ export default function BottomDock() {
       {/* Overlay host (second in DOM, visually ABOVE dock via flex-col-reverse) */}
       <div
         ref={setOverlayHost}
-        className="relative w-full max-w-[calc(100dvw-24px)] md:max-w-[420px] flex flex-col items-center pointer-events-none"
+        className="relative w-full max-w-[calc(100vw-24px)] md:max-w-[420px] flex flex-col items-center pointer-events-none"
       />
       {overlayHost ? createPortal(moreSheet, overlayHost) : null}
     </div>

@@ -55,9 +55,6 @@ export default function ArchitectureModal({ project, isOpen, onClose }: Architec
     preview: null,
   });
   const onCloseRef = useRef(onClose);
-  // Swipe-to-close state
-  const touchStartY = useRef<number>(0);
-  const touchStartScrollTop = useRef<number>(0);
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -148,34 +145,6 @@ export default function ArchitectureModal({ project, isOpen, onClose }: Architec
     };
   }, []);
 
-  // Swipe-down-to-close for mobile touch devices
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    const scrollArea = scrollAreaRef.current;
-    if (!dialog || !scrollArea) return;
-
-    let startY = 0;
-    let startScrollTop = 0;
-
-    const onTouchStart = (e: TouchEvent) => {
-      startY = e.touches[0].clientY;
-      startScrollTop = scrollArea.scrollTop;
-    };
-    const onTouchEnd = (e: TouchEvent) => {
-      const dy = e.changedTouches[0].clientY - startY;
-      if (dy > 100 && startScrollTop === 0) {
-        onCloseRef.current();
-      }
-    };
-
-    dialog.addEventListener("touchstart", onTouchStart, { passive: true });
-    dialog.addEventListener("touchend", onTouchEnd, { passive: true });
-    return () => {
-      dialog.removeEventListener("touchstart", onTouchStart);
-      dialog.removeEventListener("touchend", onTouchEnd);
-    };
-  }, [project]);
-
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, current: "story" | "preview") => {
     const idx = MODAL_TABS.indexOf(current);
     let nextIdx: number | null = null;
@@ -207,13 +176,8 @@ export default function ArchitectureModal({ project, isOpen, onClose }: Architec
         if (isOpen) onCloseRef.current();
       }}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="case-study-dialog m-0 mt-auto sm:m-auto w-full sm:w-[min(56rem,calc(100vw-3rem))] max-w-none max-h-[100dvh] sm:max-h-[92dvh] p-0 border-0 overflow-hidden bg-porcelain text-ink rounded-t-[var(--radius-glass)] sm:rounded-[var(--radius-glass)] shadow-[0_40px_80px_-30px_rgba(23,21,46,0.45)]"
+      className="case-study-dialog m-0 mt-auto sm:m-auto w-full sm:w-[min(56rem,calc(100vw-3rem))] max-w-none max-h-[92dvh] p-0 border-0 overflow-hidden bg-porcelain text-ink rounded-t-[var(--radius-glass)] sm:rounded-[var(--radius-glass)] shadow-[0_40px_80px_-30px_rgba(23,21,46,0.45)]"
     >
-      {/* Mobile drag handle */}
-      <div aria-hidden="true" className="sm:hidden flex justify-center pt-3 pb-1 shrink-0">
-        <div className="w-10 h-1 rounded-full bg-ink/20" />
-      </div>
-
       <div
         ref={scrollAreaRef}
         data-lenis-prevent

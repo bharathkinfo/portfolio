@@ -41,9 +41,9 @@ export default function AchievementsGrid() {
   };
 
   return (
-    <section id="achievements" className="relative z-10 scroll-mt-20 py-16 md:py-24 lg:py-32 px-5 sm:px-8">
+    <section id="achievements" className="relative z-10 scroll-mt-20 py-24 sm:py-32 px-5 sm:px-8">
       <div className="max-w-6xl mx-auto">
-        <div className="grid md:grid-cols-[1.4fr_1fr] gap-4 md:gap-6 items-end mb-6 md:mb-10">
+        <div className="grid md:grid-cols-[1.4fr_1fr] gap-6 items-end mb-10">
           <h2 className="section-title">Awards, on stage and off</h2>
           <p className="lede md:justify-self-end">
             National debugging and paper wins, and the state-level lifting that taught me to train
@@ -51,7 +51,7 @@ export default function AchievementsGrid() {
           </p>
         </div>
 
-        <div role="tablist" aria-label="Award type" className="inline-flex p-1 rounded-full bg-ink/[0.05] mb-6 md:mb-10">
+        <div role="tablist" aria-label="Award type" className="inline-flex p-1 rounded-full bg-ink/[0.05] mb-10">
           {TABS.map((t) => {
             const count = portfolioData.achievements.filter((a) =>
               t.id === "technical" ? a.isTechnical : !a.isTechnical
@@ -71,7 +71,7 @@ export default function AchievementsGrid() {
                 onClick={() => setTab(t.id)}
                 onKeyDown={(e) => handleTabKeyDown(e, t.id)}
                 className={cn(
-                  "relative px-4 py-2 min-h-[44px] rounded-full text-sm font-medium transition-colors cursor-pointer",
+                  "relative px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer",
                   "aria-selected:bg-white aria-selected:text-ink aria-selected:shadow-sm",
                   "aria-selected:after:content-[''] aria-selected:after:absolute aria-selected:after:inset-x-4 aria-selected:after:bottom-1 aria-selected:after:border-b-2 aria-selected:after:border-indigo",
                   !selected && "text-muted hover:text-ink"
@@ -96,15 +96,12 @@ export default function AchievementsGrid() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              // Mobile: horizontal swipe row; md+: grid
-              className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 pl-5 -ml-5 no-scrollbar md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5 md:overflow-visible md:snap-none md:pb-0 md:pl-0 md:ml-0"
-              role="region"
-              aria-label="Award cards, scroll horizontally on mobile"
+              className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
             >
               {awards.map((award) => (
                 <article
                   key={award.title}
-                  className="glass rounded-[var(--radius-tile)] overflow-hidden flex flex-col min-w-[82vw] snap-start shrink-0 md:min-w-0 md:shrink"
+                  className="glass rounded-[var(--radius-tile)] overflow-hidden flex flex-col"
                 >
                   {award.image && (
                     <div className="relative aspect-[4/3] bg-porcelain-deep">
@@ -112,7 +109,7 @@ export default function AchievementsGrid() {
                         src={award.image}
                         alt={`${award.title}, ${award.organization}`}
                         fill
-                        sizes="(max-width: 640px) 82vw, (max-width: 1024px) 50vw, 360px"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
                         className="object-cover"
                       />
                       {award.badge && (
@@ -122,7 +119,7 @@ export default function AchievementsGrid() {
                       )}
                     </div>
                   )}
-                  <div className="p-5 md:p-6 flex flex-col flex-1">
+                  <div className="p-6 flex flex-col flex-1">
                     <p className="text-sm text-muted">{award.date}</p>
                     <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-ink leading-snug">
                       {award.title}
@@ -135,7 +132,7 @@ export default function AchievementsGrid() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`View certificate for ${award.title}`}
-                        className="mt-auto pt-5 inline-flex items-center gap-1 text-sm font-semibold text-indigo hover:underline min-h-[44px]"
+                        className="mt-auto pt-5 inline-flex items-center gap-1 text-sm font-semibold text-indigo hover:underline"
                       >
                         View certificate
                         <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -148,7 +145,7 @@ export default function AchievementsGrid() {
           </AnimatePresence>
         </div>
 
-        <div className="mt-12 md:mt-16">
+        <div className="mt-16">
           <h3 className="font-display text-xl font-bold tracking-tight text-ink">Hackathons and workshops</h3>
           <ul className="mt-5 border-t border-line sm:grid sm:grid-cols-[1fr_auto_auto] sm:gap-x-6">
             {portfolioData.certifications.map((cert) => (
@@ -166,7 +163,7 @@ export default function AchievementsGrid() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`View certificate for ${cert.title}`}
-                    className="text-sm font-semibold text-indigo hover:underline sm:justify-self-end min-h-[44px] inline-flex items-center"
+                    className="text-sm font-semibold text-indigo hover:underline sm:justify-self-end"
                   >
                     View
                   </a>

@@ -114,9 +114,9 @@ const fragmentShader = /* glsl */ `
     col *= shade;
 
     // Keep porcelain "milk" wherever the text sits: the left side on wide
-    // screens, the bottom on tall (mobile) screens where the portrait sits on top.
+    // screens, the top on tall (mobile) screens where the portrait sits below.
     float wide = smoothstep(0.45, 0.9, vUv.x);
-    float tall = smoothstep(0.50, 0.92, vUv.y);
+    float tall = smoothstep(0.45, 0.08, vUv.y);
     float milk = mix(tall, wide, step(1.0, aspect));
     col = mix(uBase, col, milk);
 

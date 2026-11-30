@@ -31,9 +31,9 @@ export default function FeaturedProjects() {
   };
 
   return (
-    <section id="projects" className="relative z-10 scroll-mt-20 py-16 md:py-24 lg:py-32 px-5 sm:px-8">
+    <section id="projects" className="relative z-10 scroll-mt-20 py-24 sm:py-32 px-5 sm:px-8">
       <div className="max-w-6xl mx-auto">
-        <div className="grid md:grid-cols-[1.4fr_1fr] gap-4 md:gap-6 items-end mb-8 md:mb-14">
+        <div className="grid md:grid-cols-[1.4fr_1fr] gap-6 items-end mb-14">
           <h2 className="section-title">Selected work</h2>
           <p className="lede md:justify-self-end">
             {projects.length} products I designed and built end to end, from LangGraph agents to

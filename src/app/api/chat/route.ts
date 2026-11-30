@@ -3,19 +3,14 @@ import { portfolioData } from "@/data/portfolioData";
 import { rateLimit, clientKey } from "@/utils/rateLimit";
 
 // ============================================================================
-// BHARATH K'S PORTFOLIO ASSISTANT — GROQ PRIMARY + GEMINI BACKUP API ROUTE
+// BHARATH K'S PORTFOLIO ASSISTANT — GEMINI API BACKEND ROUTE
 // ============================================================================
-// Primary: Groq (openai/gpt-oss-120b) — https://console.groq.com/docs/models
-// Backup:  Google Gemini (gemini-2.5-flash -> gemini-2.0-flash -> gemini-2.5-flash-lite)
-// Add GROQ_API_KEY and GEMINI_API_KEY to portfolio/.env.local
+// 1. Get your API Key from Google AI Studio: https://aistudio.google.com/
+// 2. Add it to your .env.local file in the root directory:
+//    GEMINI_API_KEY=your_actual_api_key_here
 // ============================================================================
 
-const GROQ_MODEL = "openai/gpt-oss-120b";
-const GEMINI_FALLBACK_MODELS = [
-  "gemini-2.5-flash",
-  "gemini-2.0-flash",
-  "gemini-2.5-flash-lite",
-];
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
 // Built from portfolioData so the assistant never drifts from what the site shows.
 const p = portfolioData.personal;
@@ -60,94 +55,6 @@ RULES:
 const MAX_MESSAGES = 12;
 const MAX_CHARS = 1000;
 
-interface ChatHistoryItem {
-  role: string;
-  content: unknown;
-}
-
-async function queryGroq(apiKey: string, history: ChatHistoryItem[]): Promise<string | null> {
-  const messages = [
-    { role: "system", content: systemInstruction },
-    ...history.map((msg) => ({
-      role: msg.role === "assistant" || msg.role === "model" ? "assistant" : "user",
-      content: String(msg.content ?? "").slice(0, MAX_CHARS),
-    })),
-  ];
-
-  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model: GROQ_MODEL,
-      messages,
-      temperature: 0.6,
-      reasoning_effort: "low",
-      max_completion_tokens: 1024,
-    }),
-  });
-
-  const data = await response.json().catch(() => null);
-  if (!response.ok) {
-    console.warn(`Groq [${GROQ_MODEL}] failed:`, data?.error?.message || response.statusText);
-    return null;
-  }
-
-  const reply = data?.choices?.[0]?.message?.content?.trim();
-  if (!reply) {
-    console.warn(`Groq [${GROQ_MODEL}] returned an empty reply.`);
-    return null;
-  }
-  return reply;
-}
-
-async function queryGeminiFallback(apiKey: string, history: ChatHistoryItem[]): Promise<string | null> {
-  const contents = history.map((msg) => ({
-    role: msg.role === "assistant" || msg.role === "model" ? "model" : "user",
-    parts: [{ text: String(msg.content ?? "").slice(0, MAX_CHARS) }],
-  }));
-
-  let lastData: unknown = null;
-  for (const modelName of GEMINI_FALLBACK_MODELS) {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: systemInstruction }],
-          },
-          contents,
-          generationConfig: {
-            temperature: 0.6,
-            maxOutputTokens: 250,
-          },
-        }),
-      }
-    );
-
-    const data = await response.json().catch(() => null);
-    lastData = data;
-    if (response.ok) {
-      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-      if (reply) return reply;
-    } else {
-      console.warn(
-        `Gemini backup [${modelName}] failed:`,
-        data?.error?.message || response.statusText
-      );
-    }
-  }
-
-  console.error("All Gemini backup model attempts failed:", JSON.stringify(lastData, null, 2));
-  return null;
-}
-
 export async function POST(req: Request) {
   try {
     if (!rateLimit(`chat:${clientKey(req)}`, 20, 10 * 60 * 1000)) {
@@ -167,57 +74,86 @@ export async function POST(req: Request) {
       );
     }
 
-    const groqApiKey = process.env.GROQ_API_KEY?.trim();
-    const geminiApiKey = process.env.GEMINI_API_KEY?.trim();
-    const hasGroq = Boolean(groqApiKey && groqApiKey !== "YOUR_GROQ_API_KEY_HERE");
-    const hasGemini = Boolean(geminiApiKey && geminiApiKey !== "YOUR_GEMINI_API_KEY_HERE");
-
-    if (!hasGroq && !hasGemini) {
+    // Check if GEMINI_API_KEY is configured
+    if (!GEMINI_API_KEY || GEMINI_API_KEY === "YOUR_GEMINI_API_KEY_HERE") {
       return NextResponse.json({
-        reply: `👋 The AI assistant is offline right now. You can reach ${p.name} directly at **${p.email}**.`,
+        reply:
+          `👋 The AI assistant is offline right now. You can reach ${p.name} directly at **${p.email}**.`,
       });
     }
 
-    // Drop the client-side welcome message (and anything else before the first user turn).
+    // Gemini expects the conversation to start with a user turn, so drop the
+    // client-side welcome message (and anything else before the first user turn).
     const firstUser = messages.findIndex((m: { role?: string }) => m?.role === "user");
-    const history: ChatHistoryItem[] = (firstUser === -1 ? [] : messages.slice(firstUser)).slice(
-      -MAX_MESSAGES
-    );
+    const history = (firstUser === -1 ? [] : messages.slice(firstUser)).slice(-MAX_MESSAGES);
 
     if (history.length === 0) {
       return NextResponse.json({ error: "No user message provided." }, { status: 400 });
     }
 
-    // 1. Primary: Groq (openai/gpt-oss-120b)
-    if (hasGroq && groqApiKey) {
-      try {
-        const groqReply = await queryGroq(groqApiKey, history);
-        if (groqReply) {
-          return NextResponse.json({ reply: groqReply });
+    const contents = history.map((msg: { role: string; content: unknown }) => ({
+      role: msg.role === "assistant" || msg.role === "model" ? "model" : "user",
+      parts: [{ text: String(msg.content ?? "").slice(0, MAX_CHARS) }],
+    }));
+
+    // Try modern Gemini models available in Google AI Studio (Gemini 2.5 Flash, Gemini 2.0 Flash, etc.)
+    const modelsToTry = [
+      "gemini-2.5-flash",
+      "gemini-2.0-flash",
+      "gemini-2.5-flash-lite",
+    ];
+    let data = null;
+    let isSuccess = false;
+
+    for (const modelName of modelsToTry) {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            system_instruction: {
+              parts: [{ text: systemInstruction }],
+            },
+            contents: contents,
+            generationConfig: {
+              temperature: 0.6,
+              maxOutputTokens: 250,
+            },
+          }),
         }
-      } catch (err) {
-        console.warn("Groq request threw, falling back to Gemini:", err);
+      );
+
+      data = await response.json();
+      if (response.ok) {
+        isSuccess = true;
+        break;
+      } else {
+        console.warn(
+          `Attempt with model [${modelName}] failed:`,
+          data?.error?.message || response.statusText
+        );
       }
     }
 
-    // 2. Backup fallback: Gemini
-    if (hasGemini && geminiApiKey) {
-      try {
-        const geminiReply = await queryGeminiFallback(geminiApiKey, history);
-        if (geminiReply) {
-          return NextResponse.json({ reply: geminiReply });
-        }
-      } catch (err) {
-        console.warn("Gemini backup request threw:", err);
-      }
+    if (!isSuccess) {
+      console.error("All Gemini API model attempts failed:", JSON.stringify(data, null, 2));
+      return NextResponse.json(
+        {
+          reply:
+            `⚠️ The AI assistant is temporarily unavailable. Please email ${p.name} directly at **${p.email}**.`,
+        },
+        { status: 200 }
+      );
     }
 
-    return NextResponse.json(
-      {
-        reply: `⚠️ The AI assistant is temporarily unavailable. Please email ${p.name} directly at **${p.email}**.`,
-      },
-      { status: 200 }
-    );
+    const reply =
+      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+      "I'm here to answer questions about Bharath's projects, skills, and experience!";
+
+    return NextResponse.json({ reply });
   } catch (error) {
     console.error("Chatbot API Route Error:", error);
     return NextResponse.json(

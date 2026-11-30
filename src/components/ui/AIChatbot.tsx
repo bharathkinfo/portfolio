@@ -263,7 +263,7 @@ export default function AIChatbot({
           {...panelMotion}
           style={{ transformOrigin: "bottom center" }}
           data-lenis-prevent
-          className="pointer-events-auto glass w-[min(390px,100%)] md:w-[420px] h-[min(410px,calc(100dvh-210px))] md:h-[min(540px,calc(100dvh-140px))] rounded-[1.75rem] flex flex-col overflow-hidden"
+          className="pointer-events-auto glass bg-white/85 w-[min(420px,calc(100vw-24px))] h-[min(560px,calc(100dvh-140px))] rounded-[1.75rem] flex flex-col overflow-hidden"
         >
           {/* Mobile drag handle + Header */}
           <div
@@ -314,7 +314,7 @@ export default function AIChatbot({
           {/* Messages */}
           <div
             data-lenis-prevent
-            className="flex-1 p-3.5 md:p-4 overflow-y-auto overscroll-contain space-y-3 custom-scrollbar"
+            className="flex-1 p-4 overflow-y-auto space-y-3 custom-scrollbar"
             aria-live="polite"
             aria-relevant="additions"
             aria-busy={isLoading}
@@ -325,7 +325,7 @@ export default function AIChatbot({
                   className={`max-w-[85%] rounded-3xl px-4 py-3 text-sm leading-relaxed ${
                     msg.role === "user"
                       ? "bg-indigo text-white rounded-br-md"
-                      : "bg-white/90 border border-line text-ink rounded-bl-md [&_strong]:text-ink [&_a]:text-indigo"
+                      : "bg-white border border-line text-ink rounded-bl-md [&_strong]:text-ink [&_a]:text-indigo"
                   }`}
                 >
                   {msg.role === "assistant" ? (
@@ -382,7 +382,7 @@ export default function AIChatbot({
               placeholder="Ask about projects, skills or hiring"
               disabled={isLoading}
               maxLength={1000}
-              className="flex-1 bg-white/90 border border-ink/25 hover:border-ink/40 rounded-full px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:border-indigo focus:ring-4 focus:ring-indigo/15 transition disabled:opacity-60"
+              className="flex-1 bg-white border border-ink/25 hover:border-ink/40 rounded-full px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:border-indigo focus:ring-4 focus:ring-indigo/15 transition disabled:opacity-60"
             />
             <button
               type="submit"
@@ -403,19 +403,13 @@ export default function AIChatbot({
       <motion.div
         ref={orbWrapRef}
         style={reduce || isMobile ? undefined : { scale: dockScale }}
-        className="relative -mt-4 md:-mt-5 shrink-0 origin-bottom"
+        className="relative -mt-3.5 md:-mt-4 shrink-0 origin-bottom"
       >
-        {/* Subtle outer aura so the AI orb stands out clearly in the dock */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-1.5 rounded-full bg-saffron/30 blur-md"
-        />
-
         {/* One-time subtle ring pulse ~4s after page load */}
         {introHint && !isOpen && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-1.5 rounded-full border-2 border-saffron/80 motion-safe:animate-ping"
+            className="pointer-events-none absolute -inset-1.5 rounded-full border-2 border-saffron/70 motion-safe:animate-ping"
             style={{ animationIterationCount: 2, animationDuration: "1.6s" }}
           />
         )}
@@ -428,7 +422,7 @@ export default function AIChatbot({
           aria-label="Ask Bharath's AI assistant"
           aria-expanded={isOpen}
           aria-controls={isOpen ? "ai-chat-panel" : undefined}
-          className="group relative w-[52px] h-[52px] md:w-14 md:h-14 rounded-full bg-indigo grid place-items-center shadow-[0_14px_34px_-8px_rgba(75,63,216,0.8)] ring-2 ring-white/90 cursor-pointer overflow-visible"
+          className="group relative w-[52px] h-[52px] md:w-14 md:h-14 rounded-full bg-indigo grid place-items-center shadow-[0_14px_34px_-10px_rgba(75,63,216,0.75)] ring-2 ring-white/80 cursor-pointer overflow-visible"
         >
           <span className="absolute inset-0 rounded-full overflow-hidden pointer-events-none" aria-hidden="true">
             <span className="orb-glow" />
@@ -438,16 +432,7 @@ export default function AIChatbot({
 
           {!isOpen && (
             <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 z-20 px-1.5 py-[1px] rounded-full bg-saffron text-ink font-display text-[9px] font-extrabold leading-none tracking-wide shadow-xs border border-white/90"
-            >
-              AI
-            </span>
-          )}
-
-          {!isOpen && (
-            <span
-              className={`absolute bottom-full mb-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full glass px-3 py-1.5 text-xs font-semibold text-ink pointer-events-none transition-opacity duration-200 ${
+              className={`absolute bottom-full mb-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full glass bg-white/85 px-3 py-1.5 text-xs font-semibold text-ink pointer-events-none transition-opacity duration-200 ${
                 introHint
                   ? "opacity-100"
                   : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
