@@ -1,20 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { portfolioData } from "@/data/portfolioData";
 import MagneticButton from "../ui/MagneticButton";
-import {
-  Mail,
-  Phone,
-  MapPin,
-  Copy,
-  Check,
-  Send,
-  Terminal,
-  ExternalLink,
-  MessageSquare,
-} from "lucide-react";
+import { Copy, Check, Send, Phone, MessageCircle, ArrowUpRight } from "lucide-react";
+
+const field =
+  "w-full px-4 py-3.5 rounded-2xl bg-white border border-line text-ink placeholder:text-muted focus:outline-none focus:border-indigo focus:ring-4 focus:ring-indigo/15 transition";
 
 export default function ContactSection() {
   const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_KEY || "xpwzgqky";
@@ -90,275 +83,152 @@ export default function ContactSection() {
     setCustomStatus("error");
   };
 
+  const { personal } = portfolioData;
+  const update =
+    (key: keyof typeof formData) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setFormData({ ...formData, [key]: e.target.value });
+
   return (
-    <section
-      id="contact"
-      className="relative z-10 py-24 sm:py-32 px-4 sm:px-6 md:px-12 bg-[#04050a] border-t border-white/[0.06]"
-    >
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-          <div>
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.03] border border-white/10 text-xs font-mono uppercase tracking-widest text-emerald-400 mb-4"
+    <section id="contact" className="relative z-10 py-24 sm:py-32 px-5 sm:px-8">
+      <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.1fr] gap-12 lg:gap-16 items-start">
+        {/* ── Left: the direct way ── */}
+        <div>
+          <h2 className="section-title">Let&apos;s build something useful</h2>
+          <p className="lede mt-6">
+            Hiring for an AI or full-stack role, or have a product in mind? Email is fastest. I
+            usually reply within a day.
+          </p>
+
+          <div className="mt-10 flex flex-wrap items-center gap-2">
+            <a
+              href={`mailto:${personal.email}?subject=Role%20inquiry%20%2F%20project`}
+              className="font-display text-[clamp(1.35rem,3vw,2rem)] font-bold tracking-tight text-ink underline decoration-saffron decoration-[3px] underline-offset-[6px] hover:decoration-indigo transition-colors break-all"
             >
-              <Terminal className="w-3.5 h-3.5" />
-              <span>Get In Touch</span>
-            </motion.div>
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white max-w-3xl"
+              {personal.email}
+            </a>
+            <button
+              onClick={handleCopyEmail}
+              className="w-10 h-10 rounded-full grid place-items-center border border-line bg-white text-ink-soft hover:text-ink transition-colors cursor-pointer"
+              aria-label={copied ? "Email copied" : "Copy email address"}
             >
-              Let&apos;s Architect the{" "}
-              <span className="text-gradient-ai">Future of AI Products.</span>
-            </motion.h2>
+              {copied ? <Check className="w-4 h-4 text-emerald" /> : <Copy className="w-4 h-4" />}
+            </button>
+            <span aria-live="polite" className="sr-only">
+              {copied ? "Email copied to clipboard" : ""}
+            </span>
           </div>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-slate-400 text-base sm:text-lg font-light max-w-md leading-relaxed"
-          >
-            I am actively exploring opportunities as an AI Engineer, GenAI Product Architect, or Full-Stack Developer. Let&apos;s build something extraordinary.
-          </motion.p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a
+              href={`https://wa.me/${personal.phone.replace(/\D/g, "")}?text=${encodeURIComponent(
+                "Hi Bharath, I came across your portfolio and would like to connect."
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-line text-sm font-medium text-ink hover:border-emerald/40 transition-colors"
+            >
+              <MessageCircle className="w-4 h-4 text-emerald" aria-hidden="true" />
+              WhatsApp
+            </a>
+            <a
+              href={`tel:${personal.phone.replace(/\s/g, "")}`}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-line text-sm font-medium text-ink hover:border-indigo/40 transition-colors"
+            >
+              <Phone className="w-4 h-4 text-indigo" aria-hidden="true" />
+              {personal.phone}
+            </a>
+            <a
+              href={personal.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-medium text-ink-soft hover:text-ink transition-colors"
+            >
+              View resume
+              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
-        {/* Contact Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-start">
-          {/* Left Column: Direct Contact Info & Copy Pill */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
-              <h3 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-[#00f2fe]" />
-                <span>Direct Contact</span>
-              </h3>
-              <p className="text-slate-400 text-sm font-light leading-relaxed">
-                Prefer direct email or messaging? Copy my primary email with one click or reach out via phone and LinkedIn.
-              </p>
-
-              {/* Email Copy Box */}
-              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 overflow-hidden">
-                  <div className="p-2 rounded-xl bg-[#00f2fe]/10 text-[#00f2fe] flex-shrink-0">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <span className="text-sm font-mono text-slate-200 truncate">
-                    {portfolioData.personal.email}
-                  </span>
+        {/* ── Right: the form ── */}
+        <div className="glass rounded-[var(--radius-glass)] p-6 sm:p-9">
+          <AnimatePresence mode="wait" initial={false}>
+            {customStatus === "success" ? (
+              <motion.div
+                key="sent"
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                className="py-10 text-center"
+                role="status"
+              >
+                <div className="w-14 h-14 mx-auto rounded-full bg-emerald grid place-items-center text-white">
+                  <Check className="w-6 h-6" />
                 </div>
+                <h3 className="mt-5 font-display text-2xl font-bold text-ink">Message sent</h3>
+                <p className="mt-2 text-ink-soft max-w-sm mx-auto">
+                  It&apos;s in Bharath&apos;s inbox. You&apos;ll hear back soon.
+                </p>
                 <button
-                  onClick={handleCopyEmail}
-                  className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-xs font-mono text-slate-300 hover:text-white transition-all flex items-center gap-1.5 flex-shrink-0 cursor-pointer"
+                  onClick={() => setCustomStatus("idle")}
+                  className="mt-6 px-5 py-2.5 rounded-full border border-line bg-white text-sm font-medium text-ink hover:border-indigo/40 transition-colors cursor-pointer"
                 >
-                  {copied ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-emerald-400">Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Copy</span>
-                    </>
-                  )}
+                  Send another message
                 </button>
-              </div>
+              </motion.div>
+            ) : (
+              <motion.form
+                key="form"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onSubmit={handleCustomSubmit}
+                className="space-y-5"
+              >
+                <h3 className="font-display text-2xl font-bold tracking-tight text-ink">Or send a message</h3>
 
-              {/* Phone & Location & Mobile Direct Action Pills */}
-              <div className="space-y-4 pt-2">
-                <a
-                  href={`tel:${portfolioData.personal.phone}`}
-                  className="flex items-center gap-3 text-sm text-slate-300 hover:text-[#00f2fe] transition-colors font-mono group"
-                >
-                  <div className="p-2 rounded-xl bg-white/[0.03] border border-white/5 text-slate-400 group-hover:border-[#00f2fe]/40 group-hover:text-[#00f2fe] transition-all">
-                    <Phone className="w-4 h-4" />
-                  </div>
-                  <span className="font-bold text-white">{portfolioData.personal.phone}</span>
-                </a>
-
-                <div className="flex items-center gap-3 text-sm text-slate-400 font-mono">
-                  <div className="p-2 rounded-xl bg-white/[0.03] border border-white/5 text-slate-400">
-                    <MapPin className="w-4 h-4" />
-                  </div>
-                  <span>{portfolioData.personal.location}</span>
-                </div>
-
-                {/* Instant 1-Click Mobile/Desktop Direct Action Buttons */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-white/[0.08]">
-                  <a
-                    href={`mailto:${portfolioData.personal.email}?subject=Role%20Inquiry%20/%20Project%20Consultation`}
-                    className="px-4 py-3 rounded-2xl bg-gradient-to-r from-[#00f2fe]/10 to-[#7f52ff]/10 hover:from-[#00f2fe]/20 hover:to-[#7f52ff]/20 border border-[#00f2fe]/30 hover:border-[#00f2fe]/60 transition-all flex items-center justify-center gap-2 text-xs font-mono text-white font-bold group cursor-pointer shadow-lg shadow-[#00f2fe]/5"
-                  >
-                    <Mail className="w-4 h-4 text-[#00f2fe] group-hover:scale-110 transition-transform flex-shrink-0" />
-                    <span>Email Direct</span>
-                  </a>
-
-                  <a
-                    href={`https://wa.me/919360294463?text=Hi%20Bharath,%20I%20came%20across%20your%20portfolio%20and%20would%20like%20to%20connect!`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-3 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 hover:border-emerald-500/60 transition-all flex items-center justify-center gap-2 text-xs font-mono text-emerald-300 font-bold group cursor-pointer shadow-lg shadow-emerald-500/5"
-                  >
-                    <MessageSquare className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform flex-shrink-0" />
-                    <span>WhatsApp Direct</span>
-                  </a>
-                </div>
-              </div>
-
-              {/* Availability Status Box */}
-              <div className="pt-6 border-t border-white/[0.08] flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-mono text-emerald-400">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                  <span>{portfolioData.personal.availabilityStatus}</span>
-                </div>
-                <a
-                  href={portfolioData.personal.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs font-mono text-[#7f52ff] hover:underline flex items-center gap-1"
-                >
-                  <span>View Resume PDF</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Formspree Contact Form */}
-          <div className="lg:col-span-7">
-            <div className="glass-panel rounded-3xl p-6 sm:p-8 md:p-10 relative overflow-hidden">
-              <div className="absolute -right-20 -bottom-20 w-60 h-60 rounded-full bg-[#00f2fe]/10 blur-3xl pointer-events-none" />
-
-              <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight mb-2">
-                Send Me a Message
-              </h3>
-              <p className="text-slate-400 text-sm font-light mb-8">
-                Fill out the form below and I'll get back to you as soon as possible.
-              </p>
-
-              {customStatus === "success" ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="p-8 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-4 my-8"
-                >
-                  <div className="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto text-emerald-400">
-                    <Check className="w-6 h-6" />
-                  </div>
-                  <h4 className="text-xl font-bold text-white tracking-tight">
-                    Message Sent!
-                  </h4>
-                  <p className="text-sm text-slate-300 max-w-md mx-auto font-light leading-relaxed">
-                    Thanks for reaching out! Your message has reached Bharath&apos;s inbox. He&apos;ll get back to you soon.
+                {customStatus === "error" && (
+                  <p role="alert" className="p-4 rounded-2xl bg-saffron-wash text-ink text-sm">
+                    Your message couldn&apos;t be sent. Email {personal.email} directly or use WhatsApp.
                   </p>
-                  <button
-                    onClick={() => setCustomStatus("idle")}
-                    className="mt-4 px-6 py-2 rounded-full bg-white/[0.05] border border-white/10 hover:bg-white/10 text-xs font-mono text-white transition-all cursor-pointer"
-                  >
-                    Send Another Message
-                  </button>
-                </motion.div>
-              ) : (
-                <form onSubmit={handleCustomSubmit} className="space-y-6">
-                  {customStatus === "error" && (
-                    <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-mono">
-                      ⚠️ Could not send via API. Please use the Direct Email or WhatsApp buttons above.
-                    </div>
-                  )}
+                )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <label htmlFor="name" className="text-xs font-mono text-slate-300 uppercase tracking-wider">
-                        Your Name / Organization *
-                      </label>
-                      <input
-                        id="name"
-                        type="text"
-                        name="name"
-                        required
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder="e.g. Alex Rivera, Founder @ AI Lab"
-                        className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/10 focus:border-[#00f2fe]/60 focus:outline-none focus:ring-2 focus:ring-[#00f2fe]/20 text-white text-sm placeholder:text-slate-600 transition-all"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <label htmlFor="email" className="text-xs font-mono text-slate-300 uppercase tracking-wider">
-                        Email Address *
-                      </label>
-                      <input
-                        id="email"
-                        type="email"
-                        name="email"
-                        required
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        placeholder="alex@example.com"
-                        className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/10 focus:border-[#00f2fe]/60 focus:outline-none focus:ring-2 focus:ring-[#00f2fe]/20 text-white text-sm placeholder:text-slate-600 transition-all"
-                      />
-                    </div>
-                  </div>
-
+                <div className="grid sm:grid-cols-2 gap-5">
                   <div className="space-y-2">
-                    <label htmlFor="subject" className="text-xs font-mono text-slate-300 uppercase tracking-wider">
-                      Subject / Role Inquiry *
+                    <label htmlFor="name" className="text-sm font-medium text-ink">
+                      Name
                     </label>
-                    <input
-                      id="subject"
-                      type="text"
-                      name="subject"
-                      required
-                      value={formData.subject}
-                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                      placeholder="AI Engineer Opportunity / Project Consultation"
-                      className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/10 focus:border-[#00f2fe]/60 focus:outline-none focus:ring-2 focus:ring-[#00f2fe]/20 text-white text-sm placeholder:text-slate-600 transition-all"
-                    />
+                    <input id="name" name="name" type="text" required autoComplete="name" value={formData.name} onChange={update("name")} placeholder="Priya Raman" className={field} />
                   </div>
-
                   <div className="space-y-2">
-                    <label htmlFor="message" className="text-xs font-mono text-slate-300 uppercase tracking-wider">
-                      Message / Project Details *
+                    <label htmlFor="email" className="text-sm font-medium text-ink">
+                      Email
                     </label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      rows={5}
-                      required
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder="Share details about the role, technical requirements, or systems you are building..."
-                      className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/10 focus:border-[#00f2fe]/60 focus:outline-none focus:ring-2 focus:ring-[#00f2fe]/20 text-white text-sm placeholder:text-slate-600 transition-all custom-scrollbar resize-y"
-                    />
+                    <input id="email" name="email" type="email" required autoComplete="email" value={formData.email} onChange={update("email")} placeholder="priya@company.com" className={field} />
                   </div>
+                </div>
 
-                  <div className="pt-2">
-                    <button
-                      type="submit"
-                      disabled={customStatus === "submitting"}
-                      className="w-full py-4 rounded-full bg-gradient-to-r from-[#00f2fe] to-[#7f52ff] hover:opacity-95 text-white font-mono uppercase tracking-widest font-bold text-sm shadow-[0_0_25px_-5px_rgba(0,242,254,0.4)] hover:shadow-[0_0_35px_0px_rgba(127,82,255,0.6)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                    >
-                      <span>
-                        {customStatus === "submitting"
-                          ? "Transmitting to Bharath..."
-                          : "Send Message Directly"}
-                      </span>
-                      <Send className="w-4 h-4" />
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
-          </div>
+                <div className="space-y-2">
+                  <label htmlFor="subject" className="text-sm font-medium text-ink">
+                    Subject <span className="font-normal text-muted">(optional)</span>
+                  </label>
+                  <input id="subject" name="subject" type="text" value={formData.subject} onChange={update("subject")} placeholder="AI engineer role at Acme" className={field} />
+                </div>
+
+                <div className="space-y-2">
+                  <label htmlFor="message" className="text-sm font-medium text-ink">
+                    Message
+                  </label>
+                  <textarea id="message" name="message" rows={5} required value={formData.message} onChange={update("message")} placeholder="What you're building, the role, and a good time to talk." className={`${field} resize-y custom-scrollbar`} />
+                </div>
+
+                <MagneticButton type="submit" disabled={customStatus === "submitting"} className="w-full sm:w-auto">
+                  {customStatus === "submitting" ? "Sending…" : "Send message"}
+                  <Send className="w-4 h-4" aria-hidden="true" />
+                </MagneticButton>
+              </motion.form>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </section>

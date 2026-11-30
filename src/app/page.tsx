@@ -10,7 +10,7 @@ import ContactSection from "@/components/sections/ContactSection";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[#04050a] text-[#f3f4f6] flex flex-col selection:bg-[#00f2fe]/30 selection:text-white relative">
+    <div className="min-h-screen bg-porcelain text-ink flex flex-col relative">
       <Navbar />
       <main className="flex-grow">
         <HeroSection />

@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Project } from "@/types";
 import TechBadge from "./TechBadge";
 import MagneticButton from "./MagneticButton";
-import { X, ExternalLink, CheckCircle2, Layers, Cpu, AlertCircle } from "lucide-react";
+import { X, ExternalLink, Check } from "lucide-react";
 import { GithubIcon } from "./SocialIcons";
+import { liquidStyle } from "@/utils/liquid";
+import { cn } from "@/utils/cn";
 
 interface ArchitectureModalProps {
   project: Project | null;
@@ -14,22 +16,27 @@ interface ArchitectureModalProps {
   onClose: () => void;
 }
 
-export default function ArchitectureModal({
-  project,
-  isOpen,
-  onClose,
-}: ArchitectureModalProps) {
-  const [activeTab, setActiveTab] = React.useState<"specs" | "preview">("specs");
+export default function ArchitectureModal({ project, isOpen, onClose }: ArchitectureModalProps) {
+  const [tab, setTab] = useState<"story" | "preview">("story");
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      setActiveTab("specs");
-    } else {
-      document.body.style.overflow = "unset";
-    }
+    if (!isOpen) return;
+    setTab("story");
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const lastFocused = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCloseRef.current();
+    window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+      lastFocused?.focus?.();
     };
   }, [isOpen, project?.id]);
 
@@ -38,231 +45,160 @@ export default function ArchitectureModal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10">
-          {/* Backdrop */}
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 bg-[#04050a]/80 backdrop-blur-xl"
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 bg-ink/30 backdrop-blur-md"
             onClick={onClose}
           />
 
-          {/* Modal Content */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="relative w-full max-w-5xl max-h-[88vh] overflow-y-auto bg-[#0a0c16] border border-white/10 rounded-3xl shadow-2xl z-10 p-6 sm:p-8 md:p-10 text-slate-200 custom-scrollbar"
-            style={{
-              boxShadow: `0 0 50px -15px ${project.accentColor}30`,
-            }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="case-study-title"
+            initial={{ opacity: 0, y: 40, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 40, scale: 0.98 }}
+            transition={{ type: "spring", damping: 28, stiffness: 300 }}
+            data-lenis-prevent
+            className="relative z-10 w-full max-w-4xl max-h-[92vh] overflow-y-auto custom-scrollbar bg-porcelain rounded-t-[var(--radius-glass)] sm:rounded-[var(--radius-glass)] shadow-[0_40px_80px_-30px_rgba(23,21,46,0.45)]"
           >
-            {/* Close Button */}
-            <button
-              onClick={onClose}
-              className="absolute top-6 right-6 p-2 rounded-full bg-white/[0.05] border border-white/10 text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer z-20"
-              aria-label="Close modal"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {/* Category & Title Header */}
-            <div className="mb-6 pr-12">
-              <div className="flex items-center gap-3 mb-3">
-                <span
-                  className="px-3 py-1 rounded-full text-xs font-mono font-medium uppercase tracking-wider border"
-                  style={{
-                    backgroundColor: `${project.accentColor}15`,
-                    borderColor: `${project.accentColor}40`,
-                    color: project.accentColor,
-                  }}
-                >
-                  {project.category}
-                </span>
-                <span className="text-xs font-mono text-slate-500">
-                  SYSTEM ARCHITECTURE // SPEC
-                </span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight">
-                {project.title}
-              </h2>
-              <p className="text-base sm:text-lg text-slate-400 font-light mt-1">
-                {project.subtitle}
-              </p>
+            {/* Liquid header */}
+            <div style={liquidStyle(project.accentColor)} className="liquid-chip relative h-40 sm:h-48">
+              <button
+                ref={closeRef}
+                onClick={onClose}
+                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/85 grid place-items-center text-ink hover:bg-white transition-colors cursor-pointer"
+                aria-label="Close case study"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              <span className="absolute top-4 left-5 rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-ink">
+                {project.category}
+              </span>
             </div>
 
-            {/* Tab Navigation (only show if demoUrl exists) */}
-            {project.demoUrl && (
-              <div className="flex flex-wrap items-center gap-2 mb-8 p-1 rounded-2xl bg-white/[0.03] border border-white/10 w-fit">
-                <button
-                  onClick={() => setActiveTab("specs")}
-                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-mono uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 ${
-                    activeTab === "specs"
-                      ? "bg-white/[0.1] text-white font-bold shadow-md border border-white/15"
-                      : "text-slate-400 hover:text-slate-200"
-                  }`}
-                >
-                  <Layers className="w-4 h-4" />
-                  <span>Architecture & Specs</span>
-                </button>
-                <button
-                  onClick={() => setActiveTab("preview")}
-                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-mono uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 ${
-                    activeTab === "preview"
-                      ? "bg-gradient-to-r from-[#00f2fe] to-[#7f52ff] text-white font-bold shadow-lg shadow-[#7f52ff]/30 border border-white/20"
-                      : "text-slate-400 hover:text-slate-200"
-                  }`}
-                >
-                  <ExternalLink className="w-4 h-4 animate-pulse" />
-                  <span>Live Interactive Preview ⚡</span>
-                </button>
-              </div>
-            )}
+            <div className="p-6 sm:p-10">
+              <h2
+                id="case-study-title"
+                className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-ink leading-[1]"
+              >
+                {project.title}
+              </h2>
+              <p className="mt-3 text-lg text-muted">{project.subtitle}</p>
 
-            {/* TAB CONTENT: PREVIEW */}
-            {activeTab === "preview" && project.demoUrl ? (
-              <div className="space-y-4 mb-8 animate-fadeIn">
-                <div className="rounded-2xl overflow-hidden border border-white/15 bg-[#04050a] shadow-2xl">
-                  {/* Browser bar */}
-                  <div className="px-4 py-3 bg-[#0d101d] border-b border-white/10 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-3 h-3 rounded-full bg-rose-500" />
-                      <span className="w-3 h-3 rounded-full bg-amber-500" />
-                      <span className="w-3 h-3 rounded-full bg-emerald-500" />
-                    </div>
-                    <div className="w-full sm:flex-1 max-w-md mx-auto px-3 py-1.5 rounded-lg bg-black/60 border border-white/10 flex items-center justify-center gap-2 text-xs font-mono text-slate-300 overflow-hidden order-3 sm:order-2 mt-2 sm:mt-0">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
-                      <span className="truncate">{project.demoUrl}</span>
-                    </div>
-                    <a
-                      href={project.demoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#00f2fe]/20 to-[#7f52ff]/20 hover:from-[#00f2fe]/40 hover:to-[#7f52ff]/40 border border-[#00f2fe]/40 text-xs font-mono text-white transition-all flex items-center gap-1.5 cursor-pointer order-2 sm:order-3"
+              {project.demoUrl && (
+                <div role="tablist" aria-label="Case study view" className="mt-8 inline-flex p-1 rounded-full bg-ink/[0.05]">
+                  {(["story", "preview"] as const).map((t) => (
+                    <button
+                      key={t}
+                      role="tab"
+                      aria-selected={tab === t}
+                      onClick={() => setTab(t)}
+                      className={cn(
+                        "px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer",
+                        tab === t ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink"
+                      )}
                     >
-                      <span>Launch Fullscreen</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-[#00f2fe]" />
-                    </a>
-                  </div>
-                  {/* Iframe preview */}
-                  <div className="relative w-full h-[450px] sm:h-[550px] bg-[#080b14] flex items-center justify-center overflow-hidden">
+                      {t === "story" ? "Case study" : "Live preview"}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {tab === "preview" && project.demoUrl ? (
+                <div className="mt-6">
+                  <div className="rounded-[var(--radius-tile)] overflow-hidden border border-line bg-white">
+                    <div className="flex items-center gap-3 px-4 py-2.5 border-b border-line">
+                      <span className="flex-1 truncate text-xs text-muted">
+                        {project.demoUrl.replace(/^https?:\/\//, "")}
+                      </span>
+                      <a
+                        href={project.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-indigo hover:underline"
+                      >
+                        Open in new tab
+                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                      </a>
+                    </div>
                     <iframe
                       src={project.demoUrl}
-                      title={`${project.title} Live Preview`}
-                      className="w-full h-full border-0"
+                      title={`${project.title} live preview`}
+                      className="w-full h-[60vh] border-0 bg-porcelain"
                       sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
                       loading="lazy"
                     />
                   </div>
-                </div>
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 text-center text-xs text-slate-400 font-mono flex items-center justify-center gap-2 flex-wrap">
-                  <span>💡 Note: If a live preview fails to load inside this embedded window due to browser security policies (X-Frame-Options), click &ldquo;Launch Fullscreen&rdquo; above.</span>
-                </div>
-              </div>
-            ) : (
-              /* TAB CONTENT: SPECS */
-              <div className="animate-fadeIn">
-                {/* Tagline Box */}
-                <div
-                  className="p-4 sm:p-5 rounded-2xl bg-white/[0.02] border mb-8"
-                  style={{ borderColor: `${project.accentColor}30` }}
-                >
-                  <p className="text-sm sm:text-base text-slate-300 font-medium leading-relaxed italic">
-                    &ldquo;{project.tagline}&rdquo;
+                  <p className="mt-3 text-sm text-muted">
+                    Some sites block being shown inside another page. If the preview stays blank, open it in a new tab.
                   </p>
                 </div>
+              ) : (
+                <div className="mt-8 space-y-10">
+                  <p className="font-display text-2xl sm:text-[1.75rem] leading-snug tracking-tight text-ink text-pretty">
+                    {project.tagline}
+                  </p>
 
-                {/* Problem & Solution Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                  <div className="p-5 rounded-2xl bg-[#0f1222] border border-red-500/10">
-                    <div className="flex items-center gap-2 text-rose-400 font-semibold text-sm mb-3">
-                      <AlertCircle className="w-4 h-4" />
-                      <span>THE PROBLEM BOTTLENECK</span>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="rounded-[var(--radius-tile)] bg-white border border-line p-6">
+                      <h3 className="text-sm font-semibold text-ink">The problem</h3>
+                      <p className="mt-2 text-ink-soft leading-relaxed">{project.problem}</p>
                     </div>
-                    <p className="text-slate-300 text-sm leading-relaxed font-light">
-                      {project.problem}
-                    </p>
-                  </div>
-
-                  <div className="p-5 rounded-2xl bg-[#0f1222] border border-emerald-500/10">
-                    <div className="flex items-center gap-2 text-emerald-400 font-semibold text-sm mb-3">
-                      <Cpu className="w-4 h-4" />
-                      <span>THE ENGINEERED SOLUTION</span>
+                    <div className="rounded-[var(--radius-tile)] bg-white border border-line p-6">
+                      <h3 className="text-sm font-semibold text-ink">What I built</h3>
+                      <p className="mt-2 text-ink-soft leading-relaxed">{project.solution}</p>
                     </div>
-                    <p className="text-slate-300 text-sm leading-relaxed font-light">
-                      {project.solution}
-                    </p>
+                  </div>
+
+                  <div>
+                    <h3 className="font-display text-xl font-bold text-ink">How it works</h3>
+                    <ul className="mt-4 space-y-3">
+                      {project.architectureHighlights.map((h) => (
+                        <li key={h} className="flex items-start gap-3 text-ink-soft leading-relaxed">
+                          <span
+                            className="mt-1 w-5 h-5 rounded-full grid place-items-center shrink-0 text-white"
+                            style={{ backgroundColor: project.accentColor === "#e8a317" ? "#17152e" : project.accentColor }}
+                            aria-hidden="true"
+                          >
+                            <Check className="w-3 h-3" />
+                          </span>
+                          {h}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-semibold text-ink mb-3">Built with</h3>
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.techStack.map((tech) => (
+                        <TechBadge key={tech} name={tech} accent={project.accentColor} />
+                      ))}
+                    </div>
                   </div>
                 </div>
-
-                {/* Architecture Highlights */}
-                <div className="mb-8">
-                  <div className="flex items-center gap-2 text-white font-bold text-lg mb-4">
-                    <Layers className="w-5 h-5 text-[#00f2fe]" />
-                    <h3>Key Architectural Implementation</h3>
-                  </div>
-                  <div className="space-y-3">
-                    {project.architectureHighlights.map((highlight, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-start gap-3 p-4 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-colors"
-                      >
-                        <CheckCircle2
-                          className="w-5 h-5 flex-shrink-0 mt-0.5"
-                          style={{ color: project.accentColor }}
-                        />
-                        <span className="text-sm sm:text-base text-slate-300 leading-relaxed font-light">
-                          {highlight}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Tech Stack Matrix */}
-                <div className="mb-8 pt-6 border-t border-white/[0.08]">
-                  <h4 className="text-xs font-mono tracking-widest uppercase text-slate-500 mb-3">
-                    DEPLOYED TECH STACK // TOKENS
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    {project.techStack.map((tech) => (
-                      <TechBadge
-                        key={tech}
-                        name={tech}
-                        accent={project.accentColor}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Actions Footer */}
-            <div className="flex flex-wrap items-center justify-end gap-4 pt-4 border-t border-white/[0.08]">
-              {project.githubUrl && (
-                <MagneticButton
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="secondary"
-                >
-                  <GithubIcon className="w-4 h-4" />
-                  <span>View Source Repo</span>
-                </MagneticButton>
               )}
-              {project.demoUrl && (
-                <MagneticButton
-                  href={project.demoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="primary"
-                >
-                  <span>Launch Live System</span>
-                  <ExternalLink className="w-4 h-4" />
-                </MagneticButton>
+
+              {(project.githubUrl || project.demoUrl) && (
+                <div className="mt-10 pt-6 border-t border-line flex flex-wrap justify-end gap-3">
+                  {project.githubUrl && (
+                    <MagneticButton href={project.githubUrl} target="_blank" rel="noopener noreferrer" variant="secondary">
+                      <GithubIcon className="w-4 h-4" />
+                      View source
+                    </MagneticButton>
+                  )}
+                  {project.demoUrl && (
+                    <MagneticButton href={project.demoUrl} target="_blank" rel="noopener noreferrer" variant="primary">
+                      Visit live site
+                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                    </MagneticButton>
+                  )}
+                </div>
               )}
             </div>
           </motion.div>

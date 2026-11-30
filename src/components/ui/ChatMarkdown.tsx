@@ -14,7 +14,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
     if (part.startsWith("**") && part.endsWith("**"))
       return <strong key={key} className="font-semibold text-white">{part.slice(2, -2)}</strong>;
     if (part.startsWith("`") && part.endsWith("`"))
-      return <code key={key} className="px-1 py-0.5 rounded bg-white/10 font-mono text-[0.85em]">{part.slice(1, -1)}</code>;
+      return <code key={key} className="px-1 py-0.5 rounded bg-ink/[0.06] font-mono text-[0.85em]">{part.slice(1, -1)}</code>;
     const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
     if (link)
       return <a key={key} href={link[2]} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-80">{link[1]}</a>;
