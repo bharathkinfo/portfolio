@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
 import { rateLimit, clientKey } from "@/utils/rateLimit";
+import { portfolioData } from "@/data/portfolioData";
 
 const escapeHtml = (value: string) =>
   value
@@ -48,7 +49,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const recipientEmail = "bharathkkbharath3@gmail.com";
+    const recipientEmail = process.env.CONTACT_TO_EMAIL || portfolioData.personal.email;
     const mailSubject = `[Portfolio Inquiry] ${subject || "New Contact Message"} from ${name}`.replace(/[\r\n]/g, " ");
     const mailHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px; background-color: #0b0f19; color: #f8fafc;">

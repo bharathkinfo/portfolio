@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Send, RefreshCw } from "lucide-react";
 import ChatMarkdown from "./ChatMarkdown";
+import { portfolioData } from "@/data/portfolioData";
 
 // ============================================================================
 // BHARATH K'S PORTFOLIO ASSISTANT — FRONTEND CHAT COMPONENT
@@ -105,7 +106,7 @@ export default function AIChatbot() {
         id: (Date.now() + 1).toString(),
         role: "assistant",
         content:
-          "⚠️ Network connection error. Please check your internet connection or reach out to Bharath directly at bharathkkbharath3@gmail.com.",
+          `⚠️ Couldn't reach the assistant. Check your connection, or email Bharath at ${portfolioData.personal.email}.`,
       };
       setMessages((prev) => [...prev, errorReply]);
     } finally {

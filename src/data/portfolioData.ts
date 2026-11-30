@@ -3,11 +3,11 @@ import { PortfolioSchema } from "@/types";
 export const portfolioData: PortfolioSchema = {
   personal: {
     name: "Bharath K",
-    title: "AI Engineer & GenAI Product Architect",
+    title: "Generative AI Engineer & Full-Stack Developer",
     subTitle:
-      "Full-Stack Engineer bridging generative models, agentic workflows, and scalable web architectures.",
+      "Full-stack developer building RAG-based AI agents, FastAPI and Node.js backends, and hardware that talks to the cloud.",
     tagline:
-      "Architecting autonomous agents, real-time LLM workflows, and production-grade web interfaces.",
+      "Building LLM agents, real-time systems and production web apps, from the API to the Raspberry Pi.",
     roles: [
       "AI Engineer",
       "GenAI Product Architect",
@@ -16,18 +16,18 @@ export const portfolioData: PortfolioSchema = {
       "Real-Time Systems Architect",
     ],
     location: "Karur, Tamil Nadu, India",
-    email: "bharathkkbharath3@gmail.com",
+    email: "bharathk.info@gmail.com",
     phone: "+91 9360294463",
-    github: "https://github.com/bharath9360",
-    linkedin: "https://www.linkedin.com/in/bharathk22",
+    github: "https://github.com/bharathkinfo",
+    linkedin: "https://www.linkedin.com/in/bharathkinfo",
     resumeUrl:
-      "https://drive.google.com/file/d/1dZjxvkFrMq0xfdfjFOxRHFl9doYDbzro/view?usp=sharing",
-    bio: "A relentless AI Engineer and Full-Stack Developer with a B.E. in Computer Science Engineering (2022–2026) from M.A.M College of Engineering and Technology. I specialize in designing autonomous LangGraph agents, orchestrating multi-modal LLM applications, engineering low-latency WebRTC hardware bridges, and shipping resilient, production-ready web platforms.",
+      "https://drive.google.com/file/d/1a9qdKEPDK0OWGLcnEzmzFiCP4J3Fpt0e/view?usp=sharing",
+    bio: "Full Stack Developer experienced in JavaScript and Python, building React front-ends and Node.js/Express and FastAPI backends. I build RAG-based AI agents with LangChain and LangGraph and deploy them with Docker. Hands-on with hardware too: I built B-Smart Glass, an AI wearable on a Raspberry Pi with camera, GPS and voice control, and I'm keen to bring software and hardware skills to robotics.",
     education:
-      "B.E. Computer Science Engineering — M.A.M College of Engineering and Technology (2022–2026, CGPA: 8.0)",
+      "B.E. Computer Science and Engineering — M.A.M. College of Engineering and Technology, Trichy (2022–2026, CGPA: 8.0 / 10)",
     profileImg:
       "https://res.cloudinary.com/dnby5o1lt/image/upload/v1796019056/bharath_k_picture_d45ufq.png",
-    availabilityStatus: "Available for AI Engineering & Full-Stack Roles",
+    availabilityStatus: "Open to AI engineering, full-stack and robotics roles",
   },
 
   projects: [
@@ -94,29 +94,29 @@ export const portfolioData: PortfolioSchema = {
     {
       id: "bsmartglass",
       title: "AuraVision (B Smart Glass)",
-      subtitle: "Real-Time AI Assistive Hardware Platform",
+      subtitle: "AI Smart Glasses for the Visually Impaired",
       category: "AI + Hardware",
       featured: true,
       tagline:
-        "A real-time assistive system connecting visually impaired users with remote sighted guides via low-latency WebRTC video streaming and OpenAI navigation.",
+        "Smart glasses on a Raspberry Pi Zero 2W that describe the wearer's surroundings, give voice navigation and stream live to a remote guide.",
       problem:
-        "Visually impaired individuals navigating unfamiliar environments lack real-time, context-aware spatial assistance that combines human intuition with machine intelligence.",
+        "Visually impaired people moving through unfamiliar places lack real-time, context-aware help that combines a human guide with machine vision.",
       solution:
-        "Built an end-to-end assistive platform integrating smart-glass hardware with a custom MERN web application. Engineered low-latency WebRTC peer-to-peer video streaming between glasses and remote web guides, augmented by OpenAI API vision analysis for automated hazard detection.",
+        "Built the glasses on a Raspberry Pi Zero 2W with camera, microphone, GPS and battery. Gemini Vision describes the surroundings, the OpenAI API produces navigation commands, Edge-TTS speaks them in real time, and a live WebRTC dashboard lets a guide watch and help.",
       architectureHighlights: [
-        "Engineered WebRTC signaling servers over WebSockets for sub-second peer-to-peer video telemetry.",
-        "Integrated OpenAI Vision API to process frame snapshots and synthesize spatial guidance in real time.",
-        "Developed automated emergency alert and workflow automation pipelines using n8n.",
+        "Set up and managed the Pi over Linux, with sockets and WebSockets for real-time device–server communication.",
+        "Gemini Vision scene descriptions plus OpenAI-generated navigation commands, voiced with Edge-TTS.",
+        "Live WebRTC monitoring dashboard so a remote guide can see what the wearer sees.",
       ],
       techStack: [
-        "React.js",
-        "Node.js",
-        "WebRTC",
+        "Python",
+        "Raspberry Pi",
+        "Linux",
+        "Gemini API",
         "OpenAI API",
+        "WebRTC",
         "WebSockets",
-        "n8n",
-        "MongoDB",
-        "Express.js",
+        "Sockets",
       ],
       demoUrl: "https://b-smart-glass-aura-vision.vercel.app/",
       accentColor: "#0b7559",
@@ -163,7 +163,7 @@ export const portfolioData: PortfolioSchema = {
       problem:
         "Cable TV operators struggle with manual subscription tracking, delayed invoicing, and lack of real-time financial transparency across thousands of active subscribers.",
       solution:
-        "Built a comprehensive software suite handling end-to-end subscription lifecycles. Integrated automated monthly invoicing, subscriber status management, and dashboard analytics for revenue and active retention.",
+        "Built a software suite for the full subscription lifecycle, with Razorpay payment integration, automated monthly invoicing, subscriber status management and revenue dashboards.",
       architectureHighlights: [
         "Built robust backend billing workflows with automated invoice generation and status updates.",
         "Implemented secure JWT authentication for operator and admin account management.",
@@ -174,6 +174,7 @@ export const portfolioData: PortfolioSchema = {
         "Node.js",
         "Express.js",
         "MongoDB",
+        "Razorpay",
         "REST APIs",
         "JWT Auth",
       ],
@@ -230,7 +231,7 @@ export const portfolioData: PortfolioSchema = {
         "Integrating LLMs into production apps using Google Generative AI (Gemini), OpenAI API, LangGraph, and Prompt Engineering. Building intelligent agents and automated curriculum generators.",
       icon: "Cpu",
       span: "col-span-1",
-      tags: ["Google Gemini API", "OpenAI API", "LangGraph", "Prompt Engineering"],
+      tags: ["LangChain", "LangGraph", "LangSmith", "RAG", "Gemini", "OpenAI", "Groq"],
       accent: "#e8a317",
     },
     {
@@ -240,7 +241,7 @@ export const portfolioData: PortfolioSchema = {
         "Designing structured schemas and managing data pipelines using MongoDB, Mongoose, and SQLite. Managing cloud asset storage and media delivery via Cloudinary.",
       icon: "BrainCircuit",
       span: "col-span-1",
-      tags: ["MongoDB", "Mongoose", "SQLite", "Cloudinary", "JWT Auth"],
+      tags: ["PostgreSQL", "MongoDB", "Supabase", "Firebase", "Redis", "Docker"],
       accent: "#0b7559",
     },
     {
@@ -250,66 +251,115 @@ export const portfolioData: PortfolioSchema = {
         "Orchestrating zero-touch operational pipelines and automating complex multi-step workflows using n8n, Make.com, webhooks, and REST API integrations.",
       icon: "Workflow",
       span: "md:col-span-2",
-      tags: ["n8n", "Make.com", "Webhooks", "API Integration", "Workflow Automation"],
+      tags: ["n8n", "Twilio", "Celery", "Webhooks", "WebSockets"],
       accent: "#4b3fd8",
     },
   ],
 
   skills: [
     {
-      categoryName: "Frontend & UI Development",
+      categoryName: "Generative AI",
       skills: [
-        { name: "React.js", level: "Expert" },
-        { name: "JavaScript (ES6+)", level: "Expert" },
-        { name: "HTML5 / CSS3", level: "Expert" },
-        { name: "CSS Flexbox", level: "Advanced" },
-        { name: "Bootstrap", level: "Advanced" },
-        { name: "Tailwind CSS", level: "Expert" },
-        { name: "Next.js (App Router)", level: "Advanced" },
+        { name: "LLMs", level: "Expert" },
+        { name: "LangChain", level: "Expert" },
+        { name: "LangGraph", level: "Expert" },
+        { name: "LangSmith", level: "Advanced" },
+        { name: "RAG", level: "Expert" },
+        { name: "AI Agents", level: "Expert" },
+        { name: "Tool Calling", level: "Advanced" },
+        { name: "Prompt Engineering", level: "Advanced" },
+        { name: "MCP", level: "Advanced" },
       ],
     },
     {
-      categoryName: "Backend & Authentication",
+      categoryName: "LLM APIs",
       skills: [
-        { name: "Node.js", level: "Advanced" },
+        { name: "OpenAI", level: "Expert" },
+        { name: "Google Gemini", level: "Expert" },
+        { name: "Groq", level: "Advanced" },
+        { name: "DeepSeek", level: "Proficient" },
+      ],
+    },
+    {
+      categoryName: "Languages",
+      skills: [
+        { name: "Python", level: "Expert" },
+        { name: "JavaScript", level: "Expert" },
+        { name: "SQL", level: "Advanced" },
+        { name: "HTML", level: "Advanced" },
+        { name: "CSS", level: "Advanced" },
+      ],
+    },
+    {
+      categoryName: "Backend",
+      skills: [
+        { name: "FastAPI", level: "Expert" },
+        { name: "Node.js", level: "Expert" },
         { name: "Express.js", level: "Advanced" },
-        { name: "Python", level: "Advanced" },
-        { name: "Java", level: "Proficient" },
-        { name: "Object-Oriented Programming", level: "Proficient" },
         { name: "REST APIs", level: "Expert" },
-        { name: "JWT Authentication", level: "Expert" },
+        { name: "WebSockets", level: "Advanced" },
+        { name: "Sockets", level: "Advanced" },
+        { name: "JWT", level: "Advanced" },
+        { name: "OAuth2", level: "Proficient" },
+        { name: "Celery", level: "Advanced" },
+        { name: "Redis", level: "Advanced" },
       ],
     },
     {
-      categoryName: "AI, Gen AI & Automation",
+      categoryName: "Databases",
       skills: [
-        { name: "Google Generative AI (Gemini)", level: "Expert" },
-        { name: "OpenAI API", level: "Advanced" },
-        { name: "LLM Integration", level: "Advanced" },
-        { name: "Prompt Engineering", level: "Expert" },
-        { name: "n8n & Make.com", level: "Advanced" },
-        { name: "Webhooks & Automation", level: "Advanced" },
-      ],
-    },
-    {
-      categoryName: "Databases & DevOps Tools",
-      skills: [
-        { name: "MongoDB & Mongoose", level: "Expert" },
+        { name: "PostgreSQL", level: "Expert" },
+        { name: "MongoDB", level: "Advanced" },
         { name: "SQLite", level: "Advanced" },
-        { name: "Git & GitHub", level: "Expert" },
-        { name: "Cloudinary", level: "Advanced" },
-        { name: "Vercel & Render", level: "Expert" },
+        { name: "Supabase", level: "Advanced" },
+        { name: "Firebase", level: "Proficient" },
+      ],
+    },
+    {
+      categoryName: "Tools",
+      skills: [
+        { name: "Docker", level: "Expert" },
+        { name: "Git", level: "Advanced" },
+        { name: "GitHub", level: "Advanced" },
+        { name: "Linux", level: "Proficient" },
+        { name: "n8n", level: "Advanced" },
+        { name: "Twilio", level: "Proficient" },
+        { name: "React.js", level: "Advanced" },
       ],
     },
   ],
 
   experience: [
     {
+      role: "Generative AI Engineer Intern",
+      company: "Proswift IT (Remote)",
+      period: "Aug 2026 – Present",
+      description:
+        "Building an AI platform that automates lead follow-ups across SMS, email and WhatsApp.",
+      keyAchieved: [
+        "Built async REST APIs with FastAPI and PostgreSQL, secured with JWT.",
+        "Designed a multi-provider LLM layer (Gemini, OpenAI, Groq) with automatic fallback.",
+        "Built AI lead scoring that combines rule-based logic with LLM analysis.",
+        "Built agent workflows with LangChain and LangGraph, traced and evaluated with LangSmith.",
+        "Added background jobs with Celery and Redis; containerised with Docker.",
+      ],
+      accent: "#4b3fd8",
+    },
+    {
+      role: "Freelance Full Stack Developer",
+      company: "Self-employed",
+      period: "May 2026 – Aug 2026",
+      description:
+        "Built and launched client websites: hillstourism.com, pakkatourism.com and jojoresort.online.",
+      keyAchieved: ["Developed cable billing software with Razorpay payment integration."],
+      accent: "#e8a317",
+    },
+    {
       role: "Full Stack Developer Intern",
-      company: "International Institute of SDGs & Public Policy Research (IISPPR)",
+      company: "IISPPR (International Institute of SDGs & Public Policy Research)",
       period: "Dec 2025 – Feb 2026",
       description:
-        "Building a scalable healthcare web application designed for seamless doctor–patient consultations, real-time communication, and secure data workflows.",
+        "Built a doctor–patient consultation web app with REST APIs, live video and payments.",
       keyAchieved: [
         "Architected end-to-end REST APIs, user authentication, and secure JWT verification.",
         "Developed interactive doctor-patient consultation workflows with live video and Cloudinary asset management.",
