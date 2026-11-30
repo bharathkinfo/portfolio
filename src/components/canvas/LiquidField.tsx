@@ -61,7 +61,7 @@ const fragmentShader = /* glsl */ `
     float v = 0.0;
     float a = 0.5;
     mat2 rot = mat2(0.8, -0.6, 0.6, 0.8);
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 4; i++) {
       v += a * noise(p);
       p = rot * p * 2.02;
       a *= 0.5;
@@ -93,10 +93,9 @@ const fragmentShader = /* glsl */ `
     float f = field(sp, t);
 
     // Gradient -> pseudo normal for a glossy liquid highlight.
-    float e = 0.02;
-    float fx = field(sp + vec2(e, 0.0), t) - f;
-    float fy = field(sp + vec2(0.0, e), t) - f;
-    vec3 n = normalize(vec3(-fx / e, -fy / e, 2.2));
+    // Screen-space derivatives give the slope for free (no extra field() calls).
+    vec2 grad = vec2(dFdx(f), dFdy(f)) * uResolution.y * 0.2;
+    vec3 n = normalize(vec3(-grad, 1.0));
     vec3 light = normalize(vec3(-0.4, 0.6, 0.7));
     float spec = pow(max(dot(reflect(-light, n), vec3(0.0, 0.0, 1.0)), 0.0), 18.0);
     float shade = 0.9 + 0.1 * n.z;
@@ -146,7 +145,9 @@ export default function LiquidField({ className = "" }: { className?: string }) 
     }
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    // Render at ~half resolution: the liquid is soft, so the upscale is invisible
+    // and the per-frame cost drops ~4x.
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * 0.5);
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.display = "block";
@@ -192,18 +193,34 @@ export default function LiquidField({ className = "" }: { className?: string }) 
     });
     io.observe(host);
 
+    // ~30fps is plenty for slow liquid. If the GPU can't keep up during the
+    // first second, stop animating and keep the last frame as a still image.
+    const FRAME_MS = 1000 / 30;
     let frame = 0;
     let last = performance.now();
+    let sampled = 0;
+    let slowFrames = 0;
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
       if (!visible || document.hidden) {
         last = now;
         return;
       }
-      const dt = Math.min((now - last) / 1000, 0.05);
+      const elapsed = now - last;
+      if (elapsed < FRAME_MS) return;
       last = now;
-      uniforms.uTime.value += dt * 0.55;
-      uniforms.uPointer.value.lerp(target, 0.04);
+
+      if (sampled < 30) {
+        sampled++;
+        if (elapsed > 70) slowFrames++;
+        if (slowFrames > 10) {
+          cancelAnimationFrame(frame);
+          return; // the still frame already on screen stays
+        }
+      }
+
+      uniforms.uTime.value += Math.min(elapsed / 1000, 0.05) * 0.55;
+      uniforms.uPointer.value.lerp(target, 0.08);
       renderer.render(scene, camera);
     };
 
