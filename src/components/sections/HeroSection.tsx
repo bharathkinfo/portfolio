@@ -43,13 +43,13 @@ export default function HeroSection() {
         variants={container}
         initial="hidden"
         animate="show"
-        className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-20 pb-28 sm:pb-32 grid lg:grid-cols-[1.25fr_1fr] gap-12 lg:gap-6 items-center"
+        className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-12 sm:pt-16 lg:pt-20 pb-28 sm:pb-32 grid lg:grid-cols-[1.25fr_1fr] gap-8 sm:gap-10 lg:gap-6 items-center"
       >
         {/* ── Text ── */}
         <div className="max-w-2xl">
           <motion.p
             variants={rise}
-            className="glass inline-flex items-center gap-2.5 pl-3 pr-4 py-1.5 rounded-full text-sm text-ink-soft mb-8"
+            className="glass inline-flex items-center gap-2.5 pl-3 pr-4 py-1.5 rounded-full text-sm text-ink-soft mb-6 lg:mb-8"
           >
             <span className="relative flex h-2 w-2" aria-hidden="true">
               <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald opacity-60" />
@@ -126,9 +126,9 @@ export default function HeroSection() {
             hidden: { opacity: 0, scale: 0.9 },
             show: { opacity: 1, scale: 1, transition: { duration: 1.2, ease: EASE, delay: 0.35 } },
           }}
-          className="relative justify-self-center lg:justify-self-end"
+          className="relative order-first lg:order-none justify-self-center lg:justify-self-end"
         >
-          <div className="glass rounded-full p-3 sm:p-4">
+          <div className="glass bg-white/85 rounded-full p-3 sm:p-4">
             <div className="relative w-56 h-56 sm:w-72 sm:h-72 lg:w-[22rem] lg:h-[22rem] rounded-full overflow-hidden bg-porcelain-deep">
               <Image
                 src={personal.profileImg}
@@ -145,6 +145,8 @@ export default function HeroSection() {
               />
             </div>
           </div>
+          {/* Opaque backing so the LiquidField doesn't bleed through the glass ring */}
+          <div aria-hidden="true" className="absolute inset-0 rounded-full bg-porcelain -z-10 pointer-events-none" />
 
           <div className="glass bg-white/85 absolute -bottom-4 left-1/2 -translate-x-1/2 sm:translate-x-0 sm:-bottom-2 sm:-left-10 rounded-2xl px-4 py-3 w-max max-w-[14rem]">
             <p className="font-display text-2xl font-bold text-ink leading-none">
