@@ -73,6 +73,29 @@ body {
   background: rgba(0, 242, 254, 0.5);
 }
 
+/* Scoped scrollbars used by the chat window and textareas */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(127, 82, 255, 0.35) transparent;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(127, 82, 255, 0.35);
+  border-radius: 999px;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* ───────────── GLASSMORPHISM UTILITIES ───────────── */
 .glass-panel {
   background: rgba(16, 20, 36, 0.6);

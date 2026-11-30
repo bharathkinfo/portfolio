@@ -7,6 +7,7 @@ import MagneticButton from "../ui/MagneticButton";
 import { ArrowDown, ArrowUpRight, MapPin, Circle } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "../ui/SocialIcons";
 import Image from "next/image";
+import { scrollToTarget } from "@/utils/scroll";
 
 const ROLES = [
   "AI Engineer",
@@ -26,8 +27,7 @@ export default function HeroSection() {
   }, []);
 
   const scrollToProjects = () => {
-    const el = document.getElementById("projects");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    scrollToTarget("#projects");
   };
 
   return (
@@ -100,7 +100,7 @@ export default function HeroSection() {
             transition={{ duration: 0.65, delay: 0.24 }}
             className="text-slate-400 text-base sm:text-lg font-light leading-relaxed mb-8 max-w-xl"
           >
-            I design and ship autonomous AI agents, LangGraph orchestration pipelines, real-time WebRTC systems, and production-grade full-stack applications. Currently pursuing B.E. in Computer Science Engineering.
+            I design and ship autonomous AI agents, LangGraph orchestration pipelines, real-time WebRTC systems, and production-grade full-stack applications. B.E. Computer Science Engineering (2022–2026).
           </motion.p>
 
           {/* Location */}
@@ -137,7 +137,7 @@ export default function HeroSection() {
               variant="secondary"
               className="px-7 py-3.5 text-sm font-semibold"
             >
-              <span>Download Resume</span>
+              <span>View Resume</span>
               <ArrowUpRight className="w-4 h-4" />
             </MagneticButton>
           </motion.div>

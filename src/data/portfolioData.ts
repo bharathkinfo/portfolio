@@ -22,7 +22,7 @@ export const portfolioData: PortfolioSchema = {
     linkedin: "https://www.linkedin.com/in/bharathk22",
     resumeUrl:
       "https://drive.google.com/file/d/1dZjxvkFrMq0xfdfjFOxRHFl9doYDbzro/view?usp=sharing",
-    bio: "A relentless AI Engineer and Full-Stack Developer pursuing B.E. in Computer Science Engineering at M.A.M College of Engineering and Technology. I specialize in designing autonomous LangGraph agents, orchestrating multi-modal LLM applications, engineering low-latency WebRTC hardware bridges, and shipping resilient, production-ready web platforms.",
+    bio: "A relentless AI Engineer and Full-Stack Developer with a B.E. in Computer Science Engineering (2022–2026) from M.A.M College of Engineering and Technology. I specialize in designing autonomous LangGraph agents, orchestrating multi-modal LLM applications, engineering low-latency WebRTC hardware bridges, and shipping resilient, production-ready web platforms.",
     education:
       "B.E. Computer Science Engineering — M.A.M College of Engineering and Technology (2022–2026, CGPA: 8.0)",
     profileImg:
@@ -401,15 +401,13 @@ export const portfolioData: PortfolioSchema = {
       title: "Industry Ready Certification in Full-Stack Development",
       issuer: "NxtWave Disruptive Technologies",
       date: "2023–2024",
-      image:
-        "https://res.cloudinary.com/dnby5o1lt/image/upload/v1753957614/IMG-20250730-WA0014_tlswa3.jpg",
+      // TODO: add this certificate's own image URL
     },
     {
       title: "iTech Hackfest 2023 Participant",
       issuer: "PSG College of Technology & SAP",
       date: "Jul 2023",
-      image:
-        "https://res.cloudinary.com/dnby5o1lt/image/upload/v1753957614/IMG-20250730-WA0014_tlswa3.jpg",
+      // TODO: add this certificate's own image URL
     },
     {
       title: "HACKSPRINT '25 Participant",

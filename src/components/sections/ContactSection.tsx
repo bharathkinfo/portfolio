@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { useForm, ValidationError } from "@formspree/react";
 import { portfolioData } from "@/data/portfolioData";
 import MagneticButton from "../ui/MagneticButton";
 import {
@@ -18,9 +17,7 @@ import {
 } from "lucide-react";
 
 export default function ContactSection() {
-  const [state, handleSubmit] = useForm(
-    process.env.NEXT_PUBLIC_FORMSPREE_KEY || "xpwzgqky"
-  );
+  const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_KEY || "xpwzgqky";
   const [copied, setCopied] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -40,54 +37,57 @@ export default function ContactSection() {
     e.preventDefault();
     setCustomStatus("submitting");
 
+    const resetOnSuccess = () => {
+      setCustomStatus("success");
+      setFormData({ name: "", email: "", subject: "", message: "" });
+    };
+
+    // 1. Our own email API route (/api/contact) — Resend or SMTP
     try {
-      // 1. Try our direct email backend API route (/api/contact)
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) return resetOnSuccess();
+    } catch (err) {
+      console.warn("Contact API unavailable:", err);
+    }
 
-      if (res.ok && data.success) {
-        setCustomStatus("success");
-        setFormData({ name: "", email: "", subject: "", message: "" });
-        return;
-      }
-
-      // 2. Try Web3Forms Direct Mailer API
+    // 2. Web3Forms
+    try {
       const web3res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          access_key: "8b7d4d42-5f80-4927-a065-4de07137b0b1",
+          access_key:
+            process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "8b7d4d42-5f80-4927-a065-4de07137b0b1",
           name: formData.name,
           email: formData.email,
           subject: formData.subject || "Portfolio Contact Inquiry",
           message: formData.message,
-          to: portfolioData.personal.email,
         }),
       });
-      const web3data = await web3res.json();
-
-      if (web3res.ok && web3data.success) {
-        setCustomStatus("success");
-        setFormData({ name: "", email: "", subject: "", message: "" });
-        return;
-      }
-
-      // 3. Fallback to Formspree SDK
-      handleSubmit(formData);
-      setCustomStatus("success");
+      const web3data = await web3res.json().catch(() => ({}));
+      if (web3res.ok && web3data.success) return resetOnSuccess();
     } catch (err) {
-      console.error("Mail Error:", err);
-      try {
-        handleSubmit(formData);
-        setCustomStatus("success");
-      } catch (e2) {
-        setCustomStatus("error");
-      }
+      console.warn("Web3Forms unavailable:", err);
     }
+
+    // 3. Formspree — only report success when Formspree actually accepts it
+    try {
+      const fsRes = await fetch(`https://formspree.io/f/${formspreeId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(formData),
+      });
+      if (fsRes.ok) return resetOnSuccess();
+    } catch (err) {
+      console.warn("Formspree unavailable:", err);
+    }
+
+    setCustomStatus("error");
   };
 
   return (
@@ -245,7 +245,7 @@ export default function ContactSection() {
                 Fill out the form below and I'll get back to you as soon as possible.
               </p>
 
-              {customStatus === "success" || state.succeeded ? (
+              {customStatus === "success" ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -255,10 +255,10 @@ export default function ContactSection() {
                     <Check className="w-6 h-6" />
                   </div>
                   <h4 className="text-xl font-bold text-white tracking-tight">
-                    Message Sent Directly!
+                    Message Sent!
                   </h4>
                   <p className="text-sm text-slate-300 max-w-md mx-auto font-light leading-relaxed">
-                    Thanks for reaching out! Your message has been routed directly to Bharath&apos;s personal email ({portfolioData.personal.email}). He will reply within 24 hours.
+                    Thanks for reaching out! Your message has reached Bharath&apos;s inbox. He&apos;ll get back to you soon.
                   </p>
                   <button
                     onClick={() => setCustomStatus("idle")}
@@ -290,7 +290,6 @@ export default function ContactSection() {
                         placeholder="e.g. Alex Rivera, Founder @ AI Lab"
                         className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/10 focus:border-[#00f2fe]/60 focus:outline-none focus:ring-2 focus:ring-[#00f2fe]/20 text-white text-sm placeholder:text-slate-600 transition-all"
                       />
-                      <ValidationError prefix="Name" field="name" errors={state.errors} />
                     </div>
 
                     <div className="space-y-2">
@@ -307,7 +306,6 @@ export default function ContactSection() {
                         placeholder="alex@example.com"
                         className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/10 focus:border-[#00f2fe]/60 focus:outline-none focus:ring-2 focus:ring-[#00f2fe]/20 text-white text-sm placeholder:text-slate-600 transition-all"
                       />
-                      <ValidationError prefix="Email" field="email" errors={state.errors} />
                     </div>
                   </div>
 
@@ -341,17 +339,16 @@ export default function ContactSection() {
                       placeholder="Share details about the role, technical requirements, or systems you are building..."
                       className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/10 focus:border-[#00f2fe]/60 focus:outline-none focus:ring-2 focus:ring-[#00f2fe]/20 text-white text-sm placeholder:text-slate-600 transition-all custom-scrollbar resize-y"
                     />
-                    <ValidationError prefix="Message" field="message" errors={state.errors} />
                   </div>
 
                   <div className="pt-2">
                     <button
                       type="submit"
-                      disabled={customStatus === "submitting" || state.submitting}
+                      disabled={customStatus === "submitting"}
                       className="w-full py-4 rounded-full bg-gradient-to-r from-[#00f2fe] to-[#7f52ff] hover:opacity-95 text-white font-mono uppercase tracking-widest font-bold text-sm shadow-[0_0_25px_-5px_rgba(0,242,254,0.4)] hover:shadow-[0_0_35px_0px_rgba(127,82,255,0.6)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                     >
                       <span>
-                        {customStatus === "submitting" || state.submitting
+                        {customStatus === "submitting"
                           ? "Transmitting to Bharath..."
                           : "Send Message Directly"}
                       </span>

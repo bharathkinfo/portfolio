@@ -4,10 +4,11 @@ import React from "react";
 import { portfolioData } from "@/data/portfolioData";
 import { Mail, ArrowUp, Terminal } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "../ui/SocialIcons";
+import { scrollToTarget } from "@/utils/scroll";
 
 export default function Footer() {
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTarget(0);
   };
 
   return (
@@ -61,8 +62,8 @@ export default function Footer() {
       {/* Bottom Bar: Copyright & Back to Top */}
       <div className="max-w-7xl mx-auto pt-8 border-t border-white/[0.05] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-500">
         <div>
-          © {new Date().getFullYear()} Bharath K. Built with Next.js 15,
-          Tailwind CSS & R3F.
+          © {new Date().getFullYear()} Bharath K. Built with Next.js,
+          Tailwind CSS & Framer Motion.
         </div>
 
         <button

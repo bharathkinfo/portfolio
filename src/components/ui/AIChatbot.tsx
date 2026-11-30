@@ -2,7 +2,8 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessageSquare, X, Send, Sparkles, Bot, User, RefreshCw } from "lucide-react";
+import { X, Send, Sparkles, Bot, User, RefreshCw } from "lucide-react";
+import ChatMarkdown from "./ChatMarkdown";
 
 // ============================================================================
 // BHARATH K'S PORTFOLIO ASSISTANT — FRONTEND CHAT COMPONENT
@@ -130,11 +131,11 @@ export default function AIChatbot() {
     }
   }, [messages, isOpen, isLoading]);
 
-  const handleSendMessage = async (e?: React.FormEvent) => {
+  const handleSendMessage = async (e?: React.FormEvent, overrideText?: string) => {
     if (e) e.preventDefault();
-    if (!input.trim() || isLoading) return;
+    const userMessageText = (overrideText ?? input).trim();
+    if (!userMessageText || isLoading) return;
 
-    const userMessageText = input.trim();
     const newUserMsg: Message = {
       id: Date.now().toString(),
       role: "user",
@@ -190,7 +191,7 @@ export default function AIChatbot() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 font-sans">
+    <div className="fixed bottom-6 right-6 z-50 font-sans flex flex-col items-end">
       {/* ── CHAT WINDOW ── */}
       <AnimatePresence>
         {isOpen && (
@@ -199,7 +200,7 @@ export default function AIChatbot() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="w-[340px] sm:w-[380px] md:w-[400px] h-[500px] sm:h-[540px] mb-4 rounded-3xl bg-[#0a0c16]/95 backdrop-blur-2xl border border-white/15 shadow-[0_0_50px_-15px_rgba(0,242,254,0.3)] flex flex-col overflow-hidden text-slate-200"
+            className="w-[calc(100vw-3rem)] max-w-[400px] h-[min(540px,calc(100dvh-8rem))] mb-4 rounded-3xl bg-[#0a0c16]/95 backdrop-blur-2xl border border-white/15 shadow-[0_0_50px_-15px_rgba(0,242,254,0.3)] flex flex-col overflow-hidden text-slate-200"
           >
             {/* Header */}
             <div className="px-5 py-4 bg-gradient-to-r from-[#101424] to-[#161b30] border-b border-white/10 flex items-center justify-between">
@@ -261,9 +262,11 @@ export default function AIChatbot() {
                         : "bg-white/[0.04] border border-white/10 text-slate-200 rounded-tl-none font-light"
                     }`}
                   >
-                    <div className="whitespace-pre-wrap leading-relaxed">
-                      {msg.content}
-                    </div>
+                    {msg.role === "assistant" ? (
+                      <ChatMarkdown content={msg.content} />
+                    ) : (
+                      <div className="whitespace-pre-wrap leading-relaxed">{msg.content}</div>
+                    )}
                   </div>
 
                   {msg.role === "user" && (
@@ -309,9 +312,8 @@ export default function AIChatbot() {
               ].map((suggestion, idx) => (
                 <button
                   key={idx}
-                  onClick={() => {
-                    setInput(suggestion);
-                  }}
+                  onClick={() => handleSendMessage(undefined, suggestion)}
+                  disabled={isLoading}
                   className="px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 hover:bg-white/10 text-[11px] text-slate-300 whitespace-nowrap transition-colors flex-shrink-0 cursor-pointer"
                 >
                   ✨ {suggestion}

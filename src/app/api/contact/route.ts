@@ -1,6 +1,17 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
+import { rateLimit, clientKey } from "@/utils/rateLimit";
+
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // ============================================================================
 // DIRECT EMAIL SENDER API ROUTE (/api/contact)
@@ -13,7 +24,22 @@ import { Resend } from "resend";
 
 export async function POST(req: Request) {
   try {
-    const { name, email, subject, message } = await req.json();
+    if (!rateLimit(`contact:${clientKey(req)}`, 5, 10 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: "Too many messages. Please try again later." },
+        { status: 429 }
+      );
+    }
+
+    const body = await req.json();
+    const name = String(body?.name ?? "").trim().slice(0, 120);
+    const email = String(body?.email ?? "").trim().slice(0, 200);
+    const subject = String(body?.subject ?? "").trim().slice(0, 200);
+    const message = String(body?.message ?? "").trim().slice(0, 5000);
+
+    if (!EMAIL_RE.test(email)) {
+      return NextResponse.json({ error: "Please provide a valid email address." }, { status: 400 });
+    }
 
     if (!name || !email || !message) {
       return NextResponse.json(
@@ -23,14 +49,14 @@ export async function POST(req: Request) {
     }
 
     const recipientEmail = "bharathkkbharath3@gmail.com";
-    const mailSubject = `[Portfolio Inquiry] ${subject || "New Contact Message"} from ${name}`;
+    const mailSubject = `[Portfolio Inquiry] ${subject || "New Contact Message"} from ${name}`.replace(/[\r\n]/g, " ");
     const mailHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px; background-color: #0b0f19; color: #f8fafc;">
         <h2 style="color: #00f2fe; border-bottom: 2px solid #334155; padding-bottom: 10px;">New Portfolio Contact Message</h2>
-        <p><strong>From:</strong> ${name} (<a href="mailto:${email}" style="color: #38bdf8;">${email}</a>)</p>
-        <p><strong>Subject:</strong> ${subject || "General Inquiry"}</p>
+        <p><strong>From:</strong> ${escapeHtml(name)} (<a href="mailto:${escapeHtml(email)}" style="color: #38bdf8;">${escapeHtml(email)}</a>)</p>
+        <p><strong>Subject:</strong> ${escapeHtml(subject || "General Inquiry")}</p>
         <div style="background-color: #1e293b; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #7f52ff;">
-          <p style="white-space: pre-wrap; margin: 0; color: #e2e8f0;">${message}</p>
+          <p style="white-space: pre-wrap; margin: 0; color: #e2e8f0;">${escapeHtml(message)}</p>
         </div>
         <p style="font-size: 12px; color: #94a3b8; margin-top: 30px;">Sent via Bharath K's Portfolio Direct Contact API</p>
       </div>
@@ -72,7 +98,7 @@ export async function POST(req: Request) {
       });
 
       await transporter.sendMail({
-        from: `"${name}" <${smtpUser}>`,
+        from: `"${name.replace(/["<>\r\n]/g, "")}" <${smtpUser}>`,
         to: recipientEmail,
         replyTo: email,
         subject: mailSubject,
@@ -91,10 +117,10 @@ export async function POST(req: Request) {
       },
       { status: 501 }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Contact API Error:", error);
     return NextResponse.json(
-      { error: error.message || "Failed to transmit message." },
+      { error: error instanceof Error ? error.message : "Failed to transmit message." },
       { status: 500 }
     );
   }

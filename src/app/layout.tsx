@@ -19,7 +19,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Bharath K | Full Stack Developer & AI Specialist",
+  title: "Bharath K | AI Engineer & Full-Stack Developer",
   description:
     "Portfolio of Bharath K. I build scalable MERN & Next.js web applications, AI automation workflows, and IoT solutions.",
   keywords: [
@@ -30,12 +30,13 @@ export const metadata: Metadata = {
     "AI Automation",
     "Make.com",
     "Freelancer",
-    "Chennai",
+    "Karur",
+    "Tamil Nadu",
     "Portfolio"
   ],
   metadataBase: new URL("https://bharathk.online"),
   openGraph: {
-    title: "Bharath K | Full Stack Developer & AI Specialist",
+    title: "Bharath K | AI Engineer & Full-Stack Developer",
     description:
       "Portfolio of Bharath K. I build scalable MERN & Next.js web applications, AI automation workflows, and IoT solutions.",
     url: "https://bharathk.online",
