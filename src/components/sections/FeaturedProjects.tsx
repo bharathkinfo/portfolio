@@ -46,6 +46,7 @@ export default function FeaturedProjects() {
               key={project.id}
               project={project}
               size={sizeFor(i, projects.length)}
+              index={i % 3}
               onOpenModal={open}
             />
           ))}

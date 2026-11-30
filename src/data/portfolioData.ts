@@ -26,7 +26,7 @@ export const portfolioData: PortfolioSchema = {
     education:
       "B.E. Computer Science Engineering — M.A.M College of Engineering and Technology (2022–2026, CGPA: 8.0)",
     profileImg:
-      "https://res.cloudinary.com/dnby5o1lt/image/upload/v1753957805/bharath_profisnal_pic_inutoj.png",
+      "https://res.cloudinary.com/dnby5o1lt/image/upload/v1796019056/bharath_k_picture_d45ufq.png",
     availabilityStatus: "Available for AI Engineering & Full-Stack Roles",
   },
 
@@ -262,6 +262,7 @@ export const portfolioData: PortfolioSchema = {
         { name: "React.js", level: "Expert" },
         { name: "JavaScript (ES6+)", level: "Expert" },
         { name: "HTML5 / CSS3", level: "Expert" },
+        { name: "CSS Flexbox", level: "Advanced" },
         { name: "Bootstrap", level: "Advanced" },
         { name: "Tailwind CSS", level: "Expert" },
         { name: "Next.js (App Router)", level: "Advanced" },
@@ -273,6 +274,8 @@ export const portfolioData: PortfolioSchema = {
         { name: "Node.js", level: "Advanced" },
         { name: "Express.js", level: "Advanced" },
         { name: "Python", level: "Advanced" },
+        { name: "Java", level: "Proficient" },
+        { name: "Object-Oriented Programming", level: "Proficient" },
         { name: "REST APIs", level: "Expert" },
         { name: "JWT Authentication", level: "Expert" },
       ],
@@ -324,6 +327,27 @@ export const portfolioData: PortfolioSchema = {
         "Developed and optimized backend REST API endpoints using Node.js and Express.js.",
       ],
       accent: "#e8a317",
+    },
+    {
+      role: "Front-end Development Intern",
+      company: "Saiket Systems",
+      period: "Jun 2025 – Jul 2025",
+      description:
+        "Developed and enhanced responsive web interfaces using HTML, CSS and JavaScript, delivering UI work within agile development cycles.",
+      keyAchieved: [
+        "Troubleshot UI issues and optimized front-end performance.",
+        "Worked with the team on scalable front-end solutions, practicing data modeling and keeping components consistent.",
+      ],
+      accent: "#0b7559",
+    },
+    {
+      role: "Full Stack Development Trainee",
+      company: "Svasti Technology Solutions",
+      period: "Mar 2024",
+      description:
+        "Developed front-ends and connected them to a database using frameworks and APIs, in Tiruchirappalli.",
+      keyAchieved: [],
+      accent: "#4b3fd8",
     },
   ],
 

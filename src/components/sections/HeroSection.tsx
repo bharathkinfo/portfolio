@@ -16,6 +16,8 @@ const LiquidField = dynamic(() => import("../canvas/LiquidField"), {
   loading: () => <div className="absolute inset-0 bg-porcelain" />,
 });
 
+const LiquidOrb = dynamic(() => import("../canvas/LiquidOrb"), { ssr: false });
+
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 // One orchestrated page-load sequence; nothing else on the page auto-animates.
@@ -32,10 +34,7 @@ export default function HeroSection() {
   const { personal } = portfolioData;
 
   return (
-    <section
-      id="hero"
-      className="relative min-h-[100svh] flex items-center overflow-hidden"
-    >
+    <section id="hero" className="relative min-h-[100svh] flex items-center overflow-hidden">
       {/* The liquid — fills the section, fades to porcelain behind the text */}
       <LiquidField className="absolute inset-0" />
 
@@ -71,8 +70,8 @@ export default function HeroSection() {
             variants={rise}
             className="mt-8 text-lg sm:text-xl leading-relaxed text-ink-soft max-w-[34ch] text-pretty"
           >
-            I build AI agents and the full-stack products around them: LangGraph
-            workflows, real-time WebRTC systems and web apps that ship.
+            I build AI agents and the full-stack products around them: LangGraph workflows, real-time WebRTC systems and
+            web apps that ship.
           </motion.p>
 
           <motion.div variants={rise} className="mt-10 flex flex-wrap items-center gap-3">
@@ -80,21 +79,13 @@ export default function HeroSection() {
               See my work
               <ArrowDown className="w-4 h-4" aria-hidden="true" />
             </MagneticButton>
-            <MagneticButton
-              href={personal.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="secondary"
-            >
+            <MagneticButton href={personal.resumeUrl} target="_blank" rel="noopener noreferrer" variant="secondary">
               View resume
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </MagneticButton>
           </motion.div>
 
-          <motion.div
-            variants={rise}
-            className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted"
-          >
+          <motion.div variants={rise} className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted">
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="w-4 h-4" aria-hidden="true" />
               {personal.location}
@@ -128,7 +119,10 @@ export default function HeroSection() {
           }}
           className="relative justify-self-center lg:justify-self-end"
         >
-          <div className="glass rounded-full p-3 sm:p-4">
+          {/* 3D liquid orb, larger than the lens so it spills around it */}
+          <LiquidOrb className="absolute -inset-[32%] pointer-events-none" />
+
+          <div className="glass relative rounded-full p-3 sm:p-4">
             <div className="relative w-56 h-56 sm:w-72 sm:h-72 lg:w-[22rem] lg:h-[22rem] rounded-full overflow-hidden bg-porcelain-deep">
               <Image
                 src={personal.profileImg}
