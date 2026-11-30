@@ -1,13 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { Project } from "@/types";
 import TechBadge from "./TechBadge";
 import { ArrowUpRight } from "lucide-react";
@@ -36,7 +30,7 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
   const glareY = useTransform(py, [0, 1], ["0%", "100%"]);
   const glare = useTransform(
     [glareX, glareY],
-    ([x, y]) => `radial-gradient(400px circle at ${x} ${y}, rgba(255,255,255,0.45), transparent 60%)`
+    ([x, y]) => `radial-gradient(400px circle at ${x} ${y}, rgba(255,255,255,0.45), transparent 60%)`,
   );
 
   const onMove = (e: React.PointerEvent) => {
@@ -66,7 +60,7 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
         size === "full" ? "flex-col md:flex-row" : "flex-col",
         size === "wide" && "lg:col-span-4",
         size === "narrow" && "lg:col-span-2",
-        size === "full" && "lg:col-span-6"
+        size === "full" && "lg:col-span-6",
       )}
     >
       {/* Liquid echo of the hero — the card's signature */}
@@ -74,26 +68,9 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
         style={liquidStyle(project.accentColor)}
         className={cn(
           "liquid-chip relative shrink-0",
-          size === "full" ? "h-44 md:h-auto md:w-[38%]" : isBig ? "h-56 sm:h-64" : "h-36"
+          size === "full" ? "h-44 md:h-auto md:w-[38%]" : isBig ? "h-56 sm:h-64" : "h-36",
         )}
       >
-        <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
-          <span className="rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-ink">
-            {project.category}
-          </span>
-          {project.demoUrl && (
-            <a
-              href={project.demoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="relative z-20 inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white hover:bg-indigo transition-colors"
-              aria-label={`Open ${project.title} live site in a new tab`}
-            >
-              Live
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
-          )}
-        </div>
         {isBig && (
           <p
             aria-hidden="true"
@@ -104,12 +81,34 @@ export default function ProjectCard({ project, size, onOpenModal }: ProjectCardP
         )}
       </div>
 
+      {/* Category + live link sit above the card's click overlay */}
+      <div
+        className={cn(
+          "absolute top-4 left-4 z-20 flex items-center justify-between gap-2 pointer-events-none",
+          size === "full" ? "right-4 md:right-auto md:w-[calc(38%-2rem)]" : "right-4",
+        )}
+      >
+        <span className="rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-ink">{project.category}</span>
+        {project.demoUrl && (
+          <a
+            href={project.demoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white hover:bg-indigo transition-colors"
+            aria-label={`Open ${project.title} live site in a new tab`}
+          >
+            Live
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
+        )}
+      </div>
+
       <div className="flex flex-col flex-1 p-6 sm:p-7">
         <h3
           id={titleId}
           className={cn(
             "font-display font-bold tracking-tight text-ink leading-[1.05]",
-            isBig ? "text-3xl sm:text-4xl" : "text-2xl"
+            isBig ? "text-3xl sm:text-4xl" : "text-2xl",
           )}
         >
           {/* Stretched button: the whole card opens the case study */}

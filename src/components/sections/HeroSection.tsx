@@ -58,7 +58,7 @@ export default function HeroSection() {
             {personal.availabilityStatus}
           </motion.p>
 
-          <h1 className="font-display font-extrabold text-ink text-[clamp(4.25rem,13vw,9.75rem)]">
+          <h1 className="font-display font-extrabold text-ink text-[clamp(4.25rem,13vw,9.75rem)] leading-[0.9] tracking-[-0.045em]">
             <motion.span variants={rise} className="block">
               Bharath
             </motion.span>
@@ -157,7 +157,7 @@ export default function HeroSection() {
 
       <button
         onClick={() => scrollToTarget("#projects")}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 w-11 h-11 rounded-full glass grid place-items-center text-ink-soft hover:text-ink transition-colors cursor-pointer"
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 w-11 h-11 rounded-full glass hidden lg:grid place-items-center text-ink-soft hover:text-ink transition-colors cursor-pointer"
         aria-label="Scroll to projects"
       >
         <ArrowDown className="w-4 h-4 motion-safe:animate-bounce" />
