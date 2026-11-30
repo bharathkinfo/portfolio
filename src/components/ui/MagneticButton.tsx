@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, ReactNode } from "react";
+import React, { useState, ReactNode } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/utils/cn";
 
@@ -11,9 +11,22 @@ interface MagneticButtonProps {
   href?: string;
   target?: string;
   rel?: string;
+  type?: "button" | "submit";
+  disabled?: boolean;
   variant?: "primary" | "secondary" | "ghost";
 }
 
+const base =
+  "relative inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-sm font-semibold transition-colors duration-300 cursor-pointer select-none disabled:opacity-60 disabled:cursor-not-allowed";
+
+const variants = {
+  primary: "bg-indigo text-white hover:bg-indigo-deep shadow-[0_10px_30px_-12px_rgba(75,63,216,0.6)]",
+  secondary: "glass text-ink hover:bg-white/80",
+  ghost: "text-ink-soft hover:text-ink hover:bg-ink/[0.05]",
+};
+
+// A real <button> or <a> that leans toward the cursor. Keyboard and screen
+// reader behaviour stay native; the pull only follows a mouse.
 export default function MagneticButton({
   children,
   className,
@@ -21,58 +34,40 @@ export default function MagneticButton({
   href,
   target,
   rel,
+  type = "button",
+  disabled,
   variant = "primary",
 }: MagneticButtonProps) {
-  const buttonRef = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [pos, setPos] = useState({ x: 0, y: 0 });
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const { clientX, clientY } = e;
-    const boundingRect = buttonRef.current?.getBoundingClientRect();
-    if (!boundingRect) return;
-    const { left, top, width, height } = boundingRect;
-    const x = (clientX - (left + width / 2)) * 0.35;
-    const y = (clientY - (top + height / 2)) * 0.35;
-    setPosition({ x, y });
+  const onMove = (e: React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setPos({
+      x: (e.clientX - (r.left + r.width / 2)) * 0.25,
+      y: (e.clientY - (r.top + r.height / 2)) * 0.25,
+    });
   };
+  const reset = () => setPos({ x: 0, y: 0 });
 
-  const handleMouseLeave = () => {
-    setPosition({ x: 0, y: 0 });
+  const shared = {
+    onMouseMove: onMove,
+    onMouseLeave: reset,
+    animate: { x: pos.x, y: pos.y },
+    transition: { type: "spring" as const, stiffness: 180, damping: 15, mass: 0.12 },
+    className: cn(base, variants[variant], className),
   };
-
-  const baseStyles =
-    "relative inline-flex items-center justify-center px-6 py-3 rounded-full font-medium text-sm transition-all duration-300 cursor-pointer overflow-hidden select-none";
-
-  const variantStyles = {
-    primary:
-      "bg-gradient-to-r from-[#00f2fe] to-[#7f52ff] text-white shadow-[0_0_25px_-5px_rgba(0,242,254,0.4)] hover:shadow-[0_0_35px_0px_rgba(127,82,255,0.6)] hover:scale-[1.02]",
-    secondary:
-      "bg-[#101424]/80 text-white border border-white/10 hover:border-[#00f2fe]/50 hover:bg-[#181e34] hover:shadow-[0_0_20px_-5px_rgba(0,242,254,0.2)]",
-    ghost:
-      "text-slate-300 hover:text-white hover:bg-white/5 border border-transparent hover:border-white/10",
-  };
-
-  const content = (
-    <motion.div
-      ref={buttonRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      animate={{ x: position.x, y: position.y }}
-      transition={{ type: "spring", stiffness: 150, damping: 15, mass: 0.1 }}
-      className={cn(baseStyles, variantStyles[variant], className)}
-      onClick={onClick}
-    >
-      <span className="relative z-10 flex items-center gap-2">{children}</span>
-    </motion.div>
-  );
 
   if (href) {
     return (
-      <a href={href} target={target} rel={rel} className="inline-block">
-        {content}
-      </a>
+      <motion.a href={href} target={target} rel={rel} onClick={onClick} {...shared}>
+        {children}
+      </motion.a>
     );
   }
 
-  return content;
+  return (
+    <motion.button type={type} onClick={onClick} disabled={disabled} {...shared}>
+      {children}
+    </motion.button>
+  );
 }

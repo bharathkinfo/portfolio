@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { portfolioData } from "@/data/portfolioData";
+import { rateLimit, clientKey } from "@/utils/rateLimit";
 
 // ============================================================================
 // BHARATH K'S PORTFOLIO ASSISTANT — GEMINI API BACKEND ROUTE
@@ -10,41 +12,58 @@ import { NextResponse } from "next/server";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
-const systemInstruction = `You are "Bharath K's Portfolio Assistant", an intelligent AI agent integrated into Bharath K's personal engineering website.
-Your role is to represent Bharath K professionally, enthusiastically, and accurately to recruiters, potential clients, engineering leads, and visitors.
+// Built from portfolioData so the assistant never drifts from what the site shows.
+const p = portfolioData.personal;
+const systemInstruction = `You are "${p.name}'s Portfolio Assistant", an AI agent on ${p.name}'s personal website.
+Represent ${p.name} professionally and accurately to recruiters, clients and visitors.
 
-Key facts about Bharath K to use in your responses:
-- Current Role / Status: AI Engineer, GenAI Product Architect, & Full-Stack Developer pursuing B.E. in Computer Science Engineering at M.A.M. College of Engineering and Technology (2022-2026, CGPA: 8.0).
-- Location: Karur, Tamil Nadu, India. Open to AI Engineering & Full-Stack roles.
-- Email: bharathkkbharath3@gmail.com | Phone: +91 9360294463
-- Top Skills (strictly aligned with his expertise):
-  * Frontend: React.js, Next.js, Tailwind CSS, JavaScript (ES6+), HTML5, CSS3, Bootstrap
-  * Backend: Node.js, Express.js, Python, REST APIs, JWT Authentication
-  * Databases: MongoDB, Mongoose, SQLite
-  * AI & GenAI: Google Generative AI (Gemini API), OpenAI API, LangGraph, Prompt Engineering, LLM Integration, MCP (Model Context Protocol)
-  * Automation & Cloud: n8n, Make.com, Webhooks, Git/GitHub, Vercel, Render, Cloudinary
-- Flagship Projects (in order):
-  1. Alumni Connect Platform: Full-stack MERN networking platform with JWT auth, interactive feeds, MongoDB, and Cloudinary media pipelines.
-  2. Pakka Tourism: Full-featured tourism platform with dynamic destination discovery, booking inquiry routing, and headless management.
-  3. AuraVision (B Smart Glass): Real-time assistive hardware system connecting visually impaired users with remote guides via WebRTC, WebSockets, Raspberry Pi, and OpenAI Vision API.
-  4. CRM HRMS Portal: Comprehensive Customer & Human Resource Management enterprise portal with automated payroll and role-based access.
-  5. Cable Billing Software: Enterprise subscription billing system with Razorpay payment gateway, PDF invoicing, and Chart.js analytics.
-  6. AI Learning Path Generator: Autonomous agent using LangGraph and Google Gemini to generate custom study roadmaps and create Notion/Google Drive resources via MCP.
-- Internships & Experience:
-  * Full Stack Developer Intern at International Institute of SDGs & Public Policy Research (IISPPR) (Dec 2025 - Feb 2026): Built healthcare doctor-patient consultation web app with live video & payments.
-  * Software Engineer Intern at Bluestock Fintech (Aug 2025 - Sep 2025): Built real-time trading dashboards handling live financial data.
-- Achievements & Drive:
-  * National Code Debugging 1st Runner-Up (CBX-2024), National Paper Presentation 2nd Place (NSN), 1st Prize in Full Stack Contest (MAMCET 2023).
-  * State-level athlete: Strong Man of Tamil Nadu (2nd & 4th Place in Powerlifting/Fitness) and Mr. Muscle Mania (5th Place), demonstrating extreme discipline and mental toughness.
+FACTS (use only these):
+- Title: ${p.title}. ${p.subTitle}
+- Education: ${p.education}
+- Location: ${p.location}. Status: ${p.availabilityStatus}
+- Contact: ${p.email} | ${p.phone} | LinkedIn: ${p.linkedin} | GitHub: ${p.github}
+- Bio: ${p.bio}
 
-Guidelines for communicating:
-1. CRITICAL: Keep all responses EXTREMELY SHORT, CRISP, and CONCISE (maximum 2 to 3 bullet points or 2 short sentences). Never write long paragraphs or lengthy essays. Answer directly and quickly to respect the reader's time. Use punchy markdown formatting (bolding, short bullet points).
-2. Highlight Bharath's AI engineering capabilities (LangGraph, Gemini, WebRTC, MERN stack) succinctly whenever appropriate.
-3. If someone asks how to contact Bharath or hire him, provide his email (bharathkkbharath3@gmail.com) and phone (+91 9360294463) in one short line.
-4. Do not invent false facts. If asked something not in the knowledge base, politely state in 1 sentence that you only have info regarding his portfolio and invite them to email him directly.`;
+SKILLS:
+${portfolioData.skills
+  .map((c) => `- ${c.categoryName}: ${c.skills.map((s) => s.name).join(", ")}`)
+  .join("\n")}
+
+PROJECTS:
+${portfolioData.projects
+  .map(
+    (pr, i) =>
+      `${i + 1}. ${pr.title} — ${pr.tagline} Stack: ${pr.techStack.join(", ")}.${
+        pr.demoUrl ? ` Live: ${pr.demoUrl}` : ""
+      }`
+  )
+  .join("\n")}
+
+EXPERIENCE:
+${portfolioData.experience
+  .map((e) => `- ${e.role} at ${e.company} (${e.period}): ${e.description}`)
+  .join("\n")}
+
+ACHIEVEMENTS:
+${portfolioData.achievements.map((a) => `- ${a.title} — ${a.organization} (${a.date})`).join("\n")}
+
+RULES:
+1. Keep every answer very short: at most 2–3 bullets or 2 short sentences. Use **bold** and "- " bullets sparingly.
+2. For hiring/contact questions, give the email and phone in one line.
+3. Never invent facts. If something is not listed above, say so in one sentence and suggest emailing ${p.email}.`;
+
+const MAX_MESSAGES = 12;
+const MAX_CHARS = 1000;
 
 export async function POST(req: Request) {
   try {
+    if (!rateLimit(`chat:${clientKey(req)}`, 20, 10 * 60 * 1000)) {
+      return NextResponse.json(
+        { reply: `You're sending messages quickly — please wait a few minutes, or email **${p.email}**.` },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json();
     const { messages } = body;
 
@@ -59,14 +78,22 @@ export async function POST(req: Request) {
     if (!GEMINI_API_KEY || GEMINI_API_KEY === "YOUR_GEMINI_API_KEY_HERE") {
       return NextResponse.json({
         reply:
-          "👋 **Hello! I am Bharath's Portfolio Assistant.**\n\nCurrently, my API key is not yet configured in `.env.local`. To test live AI chat responses, please add your Google Gemini API key as `GEMINI_API_KEY=your_key` in the `.env.local` file!",
+          `👋 The AI assistant is offline right now. You can reach ${p.name} directly at **${p.email}**.`,
       });
     }
 
-    // Format conversation history for Gemini REST API (contents array)
-    const contents = messages.map((msg: { role: string; content: string }) => ({
+    // Gemini expects the conversation to start with a user turn, so drop the
+    // client-side welcome message (and anything else before the first user turn).
+    const firstUser = messages.findIndex((m: { role?: string }) => m?.role === "user");
+    const history = (firstUser === -1 ? [] : messages.slice(firstUser)).slice(-MAX_MESSAGES);
+
+    if (history.length === 0) {
+      return NextResponse.json({ error: "No user message provided." }, { status: 400 });
+    }
+
+    const contents = history.map((msg: { role: string; content: unknown }) => ({
       role: msg.role === "assistant" || msg.role === "model" ? "model" : "user",
-      parts: [{ text: msg.content }],
+      parts: [{ text: String(msg.content ?? "").slice(0, MAX_CHARS) }],
     }));
 
     // Try modern Gemini models available in Google AI Studio (Gemini 2.5 Flash, Gemini 2.0 Flash, etc.)
@@ -74,7 +101,6 @@ export async function POST(req: Request) {
       "gemini-2.5-flash",
       "gemini-2.0-flash",
       "gemini-2.5-flash-lite",
-      "gemini-1.5-flash",
     ];
     let data = null;
     let isSuccess = false;
@@ -117,7 +143,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           reply:
-            `⚠️ AI model error: ${data?.error?.message || "Could not connect to Gemini models"}. Please email Bharath directly at **bharathkkbharath3@gmail.com**!`,
+            `⚠️ The AI assistant is temporarily unavailable. Please email ${p.name} directly at **${p.email}**.`,
         },
         { status: 200 }
       );

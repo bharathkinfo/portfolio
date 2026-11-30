@@ -4,13 +4,14 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { portfolioData } from "@/data/portfolioData";
 import { Menu, X, ArrowUpRight } from "lucide-react";
+import { scrollToTarget } from "@/utils/scroll";
 
 const NAV_LINKS = [
-  { name: "Projects", href: "#projects" },
+  { name: "Work", href: "#projects" },
+  { name: "Expertise", href: "#capabilities" },
   { name: "Skills", href: "#skills" },
   { name: "Experience", href: "#experience" },
-  { name: "Achievements", href: "#achievements" },
-  { name: "Contact", href: "#contact" },
+  { name: "Awards", href: "#achievements" },
 ];
 
 export default function Navbar() {
@@ -18,142 +19,125 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 40);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleNavClick = (href: string) => {
+  const go = (href: string) => {
     setMobileMenuOpen(false);
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    scrollToTarget(href);
   };
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        scrolled
-          ? "py-3 bg-[#04050a]/90 backdrop-blur-xl border-b border-white/[0.06] shadow-lg shadow-black/30"
-          : "py-5 bg-transparent"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 flex items-center justify-between">
-        {/* Logo / Name */}
-        <motion.a
-          href="#hero"
-          onClick={(e) => {
-            e.preventDefault();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-          initial={{ opacity: 0, x: -16 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-          className="flex items-center gap-3 group"
-        >
-          {/* Avatar initials */}
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00f2fe]/80 to-[#7f52ff] flex items-center justify-center text-white font-bold text-sm shadow-md shadow-[#7f52ff]/30 group-hover:shadow-[#00f2fe]/30 transition-shadow">
-            BK
-          </div>
-          <div className="hidden sm:flex flex-col leading-none">
-            <span className="text-sm font-bold text-white tracking-tight">Bharath K</span>
-            <span className="text-[11px] text-slate-400 font-normal mt-0.5">AI Engineer</span>
-          </div>
-        </motion.a>
-
-        {/* Desktop Nav */}
-        <motion.nav
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="hidden md:flex items-center gap-1"
-        >
-          {NAV_LINKS.map((link) => (
-            <button
-              key={link.name}
-              onClick={() => handleNavClick(link.href)}
-              className="px-4 py-2 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-white/[0.06] transition-all cursor-pointer font-medium"
-            >
-              {link.name}
-            </button>
-          ))}
-        </motion.nav>
-
-        {/* Right actions */}
-        <motion.div
-          initial={{ opacity: 0, x: 16 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, delay: 0.15 }}
-          className="flex items-center gap-3"
-        >
+    <header className="fixed top-3 sm:top-4 inset-x-0 z-40 px-3 sm:px-6 pointer-events-none">
+      <motion.div
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className={`pointer-events-auto mx-auto max-w-6xl transition-all duration-500 ${
+          mobileMenuOpen ? "rounded-[1.75rem]" : "rounded-full"
+        } ${scrolled || mobileMenuOpen ? "glass" : "bg-transparent border border-transparent"}`}
+      >
+        <div className="flex items-center justify-between gap-4 pl-2 pr-2 py-2">
           <a
-            href={portfolioData.personal.resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-white bg-white/[0.06] border border-white/10 hover:bg-white/[0.12] hover:border-white/20 transition-all group"
+            href="#hero"
+            onClick={(e) => {
+              e.preventDefault();
+              go("#hero");
+            }}
+            className="flex items-center gap-2.5 rounded-full pr-3"
+            aria-label="Bharath K, back to top"
           >
-            <span>Resume</span>
-            <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+            <span className="w-9 h-9 rounded-full grid place-items-center bg-indigo font-display text-sm font-bold text-white">
+              BK
+            </span>
+            <span className="hidden sm:block font-display text-[15px] font-semibold tracking-tight text-ink">
+              Bharath K
+            </span>
           </a>
 
-          <button
-            onClick={() => handleNavClick("#contact")}
-            className="hidden sm:inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-[#00f2fe] to-[#7f52ff] hover:opacity-90 transition-opacity shadow-md shadow-[#7f52ff]/20 cursor-pointer"
-          >
-            Hire Me
-          </button>
+          <nav aria-label="Sections" className="hidden md:flex items-center">
+            {NAV_LINKS.map((link) => (
+              <button
+                key={link.name}
+                onClick={() => go(link.href)}
+                className="px-3.5 py-2 rounded-full text-sm text-ink-soft hover:text-ink hover:bg-ink/[0.05] transition-colors cursor-pointer"
+              >
+                {link.name}
+              </button>
+            ))}
+          </nav>
 
-          {/* Mobile menu toggle */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors"
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </motion.div>
-      </div>
+          <div className="flex items-center gap-1.5">
+            <a
+              href={portfolioData.personal.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-sm text-ink-soft hover:text-ink hover:bg-ink/[0.05] transition-colors"
+            >
+              Resume
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+            <button
+              onClick={() => go("#contact")}
+              className="hidden sm:inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold text-white bg-indigo hover:bg-indigo-deep transition-colors cursor-pointer"
+            >
+              Get in touch
+            </button>
+            <button
+              onClick={() => setMobileMenuOpen((o) => !o)}
+              className="md:hidden w-10 h-10 grid place-items-center rounded-full text-ink hover:bg-ink/[0.06] transition-colors"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
 
-      {/* Mobile Dropdown */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="md:hidden overflow-hidden border-t border-white/[0.06] bg-[#04050a]/95 backdrop-blur-xl"
-          >
-            <div className="px-4 py-4 flex flex-col gap-1">
-              {NAV_LINKS.map((link) => (
-                <button
-                  key={link.name}
-                  onClick={() => handleNavClick(link.href)}
-                  className="text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors"
-                >
-                  {link.name}
-                </button>
-              ))}
-
-              <div className="mt-3 pt-3 border-t border-white/[0.06] flex flex-col gap-2">
-                <a
-                  href={portfolioData.personal.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-3 rounded-lg text-sm font-medium text-white bg-white/[0.05] border border-white/10 text-center hover:bg-white/[0.1] transition-colors"
-                >
-                  View Resume
-                </a>
-                <button
-                  onClick={() => handleNavClick("#contact")}
-                  className="px-4 py-3 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-[#00f2fe] to-[#7f52ff] text-center cursor-pointer"
-                >
-                  Hire Me
-                </button>
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.nav
+              aria-label="Sections"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+              className="md:hidden overflow-hidden"
+            >
+              <div className="px-3 pb-4 pt-1 flex flex-col">
+                {NAV_LINKS.map((link) => (
+                  <button
+                    key={link.name}
+                    onClick={() => go(link.href)}
+                    className="text-left px-4 py-3 rounded-2xl font-display text-xl font-semibold text-ink hover:bg-ink/[0.05] transition-colors"
+                  >
+                    {link.name}
+                  </button>
+                ))}
+                <div className="grid grid-cols-2 gap-2 mt-3">
+                  <a
+                    href={portfolioData.personal.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-3 rounded-full text-sm font-medium text-ink text-center border border-line bg-white"
+                  >
+                    Resume
+                  </a>
+                  <button
+                    onClick={() => go("#contact")}
+                    className="px-4 py-3 rounded-full text-sm font-semibold text-white bg-indigo text-center cursor-pointer"
+                  >
+                    Get in touch
+                  </button>
+                </div>
               </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </motion.nav>
+          )}
+        </AnimatePresence>
+      </motion.div>
     </header>
   );
 }

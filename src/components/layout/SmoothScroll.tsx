@@ -2,6 +2,7 @@
 
 import { useEffect, ReactNode } from "react";
 import Lenis from "lenis";
+import { setLenis } from "@/utils/scroll";
 
 export default function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
@@ -15,6 +16,7 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
       touchMultiplier: 2,
     });
 
+    setLenis(lenis);
     let frameId: number;
 
     function raf(time: number) {
@@ -26,6 +28,7 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
 
     return () => {
       cancelAnimationFrame(frameId);
+      setLenis(null);
       lenis.destroy();
     };
   }, []);

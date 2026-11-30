@@ -22,7 +22,7 @@ export const portfolioData: PortfolioSchema = {
     linkedin: "https://www.linkedin.com/in/bharathk22",
     resumeUrl:
       "https://drive.google.com/file/d/1dZjxvkFrMq0xfdfjFOxRHFl9doYDbzro/view?usp=sharing",
-    bio: "A relentless AI Engineer and Full-Stack Developer pursuing B.E. in Computer Science Engineering at M.A.M College of Engineering and Technology. I specialize in designing autonomous LangGraph agents, orchestrating multi-modal LLM applications, engineering low-latency WebRTC hardware bridges, and shipping resilient, production-ready web platforms.",
+    bio: "A relentless AI Engineer and Full-Stack Developer with a B.E. in Computer Science Engineering (2022–2026) from M.A.M College of Engineering and Technology. I specialize in designing autonomous LangGraph agents, orchestrating multi-modal LLM applications, engineering low-latency WebRTC hardware bridges, and shipping resilient, production-ready web platforms.",
     education:
       "B.E. Computer Science Engineering — M.A.M College of Engineering and Technology (2022–2026, CGPA: 8.0)",
     profileImg:
@@ -59,7 +59,7 @@ export const portfolioData: PortfolioSchema = {
         "HTML5 / CSS3",
       ],
       demoUrl: "https://alumni-connection-frontend.vercel.app/",
-      accentColor: "#2575fc",
+      accentColor: "#4b3fd8",
       icon: "🎓",
     },
     {
@@ -88,7 +88,7 @@ export const portfolioData: PortfolioSchema = {
         "REST APIs",
       ],
       demoUrl: "https://pakkatourism.com",
-      accentColor: "#f59e0b",
+      accentColor: "#e8a317",
       icon: "🌏",
     },
     {
@@ -119,7 +119,7 @@ export const portfolioData: PortfolioSchema = {
         "Express.js",
       ],
       demoUrl: "https://b-smart-glass-aura-vision.vercel.app/",
-      accentColor: "#00f2fe",
+      accentColor: "#0b7559",
       icon: "🥽",
     },
     {
@@ -149,7 +149,7 @@ export const portfolioData: PortfolioSchema = {
         "Tailwind CSS",
       ],
       demoUrl: "https://crm-hrms.vercel.app/",
-      accentColor: "#ec4899",
+      accentColor: "#4b3fd8",
       icon: "🏢",
     },
     {
@@ -178,7 +178,7 @@ export const portfolioData: PortfolioSchema = {
         "JWT Auth",
       ],
       demoUrl: "https://happystarsatellitevision.netlify.app/",
-      accentColor: "#10b981",
+      accentColor: "#0b7559",
       icon: "📡",
     },
     {
@@ -207,7 +207,7 @@ export const portfolioData: PortfolioSchema = {
         "REST APIs",
       ],
       demoUrl: "https://persional-ai-assistance-1.onrender.com/",
-      accentColor: "#7f52ff",
+      accentColor: "#e8a317",
       icon: "🧠",
     },
   ],
@@ -221,7 +221,7 @@ export const portfolioData: PortfolioSchema = {
       icon: "Layers",
       span: "md:col-span-2",
       tags: ["React.js", "Next.js", "Node.js", "Express.js", "REST APIs", "Bootstrap"],
-      accent: "#2575fc",
+      accent: "#4b3fd8",
     },
     {
       id: "ai-genai",
@@ -231,7 +231,7 @@ export const portfolioData: PortfolioSchema = {
       icon: "Cpu",
       span: "col-span-1",
       tags: ["Google Gemini API", "OpenAI API", "LangGraph", "Prompt Engineering"],
-      accent: "#7f52ff",
+      accent: "#e8a317",
     },
     {
       id: "databases",
@@ -241,7 +241,7 @@ export const portfolioData: PortfolioSchema = {
       icon: "BrainCircuit",
       span: "col-span-1",
       tags: ["MongoDB", "Mongoose", "SQLite", "Cloudinary", "JWT Auth"],
-      accent: "#00f2fe",
+      accent: "#0b7559",
     },
     {
       id: "automation",
@@ -251,7 +251,7 @@ export const portfolioData: PortfolioSchema = {
       icon: "Workflow",
       span: "md:col-span-2",
       tags: ["n8n", "Make.com", "Webhooks", "API Integration", "Workflow Automation"],
-      accent: "#10b981",
+      accent: "#4b3fd8",
     },
   ],
 
@@ -311,7 +311,7 @@ export const portfolioData: PortfolioSchema = {
         "Architected end-to-end REST APIs, user authentication, and secure JWT verification.",
         "Developed interactive doctor-patient consultation workflows with live video and Cloudinary asset management.",
       ],
-      accent: "#00f2fe",
+      accent: "#4b3fd8",
     },
     {
       role: "Software Engineer Intern",
@@ -323,7 +323,7 @@ export const portfolioData: PortfolioSchema = {
         "Built responsive real-time trading dashboards handling live financial market streams in React.js.",
         "Developed and optimized backend REST API endpoints using Node.js and Express.js.",
       ],
-      accent: "#7f52ff",
+      accent: "#e8a317",
     },
   ],
 
@@ -401,15 +401,13 @@ export const portfolioData: PortfolioSchema = {
       title: "Industry Ready Certification in Full-Stack Development",
       issuer: "NxtWave Disruptive Technologies",
       date: "2023–2024",
-      image:
-        "https://res.cloudinary.com/dnby5o1lt/image/upload/v1753957614/IMG-20250730-WA0014_tlswa3.jpg",
+      // TODO: add this certificate's own image URL
     },
     {
       title: "iTech Hackfest 2023 Participant",
       issuer: "PSG College of Technology & SAP",
       date: "Jul 2023",
-      image:
-        "https://res.cloudinary.com/dnby5o1lt/image/upload/v1753957614/IMG-20250730-WA0014_tlswa3.jpg",
+      // TODO: add this certificate's own image URL
     },
     {
       title: "HACKSPRINT '25 Participant",
