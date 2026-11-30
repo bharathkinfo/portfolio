@@ -128,7 +128,7 @@ export default function HeroSection() {
           }}
           className="relative order-first lg:order-none justify-self-center lg:justify-self-end"
         >
-          <div className="glass bg-white/85 rounded-full p-3 sm:p-4">
+          <div className="glass rounded-full p-3 sm:p-4">
             <div className="relative w-56 h-56 sm:w-72 sm:h-72 lg:w-[22rem] lg:h-[22rem] rounded-full overflow-hidden bg-porcelain-deep">
               <Image
                 src={personal.profileImg}
@@ -145,8 +145,6 @@ export default function HeroSection() {
               />
             </div>
           </div>
-          {/* Opaque backing so the LiquidField doesn't bleed through the glass ring */}
-          <div aria-hidden="true" className="absolute inset-0 rounded-full bg-porcelain -z-10 pointer-events-none" />
 
           <div className="glass bg-white/85 absolute -bottom-4 left-1/2 -translate-x-1/2 sm:translate-x-0 sm:-bottom-2 sm:-left-10 rounded-2xl px-4 py-3 w-max max-w-[14rem]">
             <p className="font-display text-2xl font-bold text-ink leading-none">
