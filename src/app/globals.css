@@ -27,11 +27,18 @@
   --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-drift: drift 18s ease-in-out infinite alternate;
+  --animate-orb-glow: orb-drift 10s ease-in-out infinite alternate;
 
   @keyframes drift {
     0% { transform: translate3d(0, 0, 0) scale(1); }
     50% { transform: translate3d(4%, -6%, 0) scale(1.08); }
     100% { transform: translate3d(-5%, 4%, 0) scale(0.96); }
+  }
+
+  @keyframes orb-drift {
+    0% { transform: translate3d(-10%, -8%, 0) rotate(0deg) scale(1); }
+    50% { transform: translate3d(10%, 8%, 0) rotate(120deg) scale(1.12); }
+    100% { transform: translate3d(-6%, 10%, 0) rotate(240deg) scale(0.96); }
   }
 }
 
@@ -185,6 +192,22 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* ───────────── AI ORB GLOW ───────────── */
+.orb-glow {
+  position: absolute;
+  inset: -35%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 28% 28%, rgba(232, 163, 23, 0.72), transparent 56%),
+    radial-gradient(circle at 74% 72%, rgba(11, 117, 89, 0.65), transparent 58%);
+  filter: blur(8px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orb-glow {
+    animation: var(--animate-orb-glow);
+  }
 }
 
 /* ───────────── NATIVE MODAL DIALOG ───────────── */

@@ -23,7 +23,7 @@ export function scrollToTarget(target: string | number) {
 
   if (lenisInstance) {
     lenisInstance.scrollTo(target, {
-      offset: typeof target === "string" ? -80 : 0,
+      offset: typeof target === "string" ? -24 : 0,
       immediate: prefersReduced,
     });
     return;

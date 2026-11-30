@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/layout/SmoothScroll";
-import AIChatbot from "@/components/ui/AIChatbot";
 
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
@@ -46,6 +45,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#f7f4ee",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -67,7 +67,6 @@ export default function RootLayout({
         </a>
         <SmoothScroll>
           {children}
-          <AIChatbot />
         </SmoothScroll>
       </body>
     </html>

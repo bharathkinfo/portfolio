@@ -43,7 +43,7 @@ export default function HeroSection() {
         variants={container}
         initial="hidden"
         animate="show"
-        className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-28 sm:pt-32 pb-24 sm:pb-28 grid lg:grid-cols-[1.25fr_1fr] gap-12 lg:gap-6 items-center"
+        className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-20 pb-28 sm:pb-32 grid lg:grid-cols-[1.25fr_1fr] gap-12 lg:gap-6 items-center"
       >
         {/* ── Text ── */}
         <div className="max-w-2xl">
@@ -158,7 +158,7 @@ export default function HeroSection() {
       <button
         type="button"
         onClick={() => scrollToTarget("#projects")}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 w-11 h-11 rounded-full glass grid place-items-center text-ink-soft hover:text-ink transition-colors cursor-pointer"
+        className="hidden md:grid absolute bottom-28 left-1/2 -translate-x-1/2 z-10 w-11 h-11 rounded-full glass place-items-center text-ink-soft hover:text-ink transition-colors cursor-pointer"
         aria-label="Scroll to projects"
       >
         <ArrowDown className="w-4 h-4 motion-safe:animate-bounce" />

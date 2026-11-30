@@ -16,7 +16,10 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="relative z-10 px-5 sm:px-8 pb-10 pt-6">
+    <footer
+      className="relative z-10 px-5 sm:px-8 pt-6"
+      style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 120px)" }}
+    >
       <div className="max-w-6xl mx-auto border-t border-line pt-8 flex flex-col sm:flex-row items-center justify-between gap-6 text-sm text-muted">
         <p>
           © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {personal.name}. Designed and built in {personal.location.split(",")[0]}.

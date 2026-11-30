@@ -1,4 +1,4 @@
-import Navbar from "@/components/layout/Navbar";
+import BottomDock from "@/components/layout/BottomDock";
 import Footer from "@/components/layout/Footer";
 import HeroSection from "@/components/sections/HeroSection";
 import FeaturedProjects from "@/components/sections/FeaturedProjects";
@@ -11,7 +11,6 @@ import ContactSection from "@/components/sections/ContactSection";
 export default function Home() {
   return (
     <div className="min-h-screen bg-porcelain text-ink flex flex-col relative">
-      <Navbar />
       <main id="main-content" tabIndex={-1} className="flex-grow focus:outline-none">
         <HeroSection />
         <FeaturedProjects />
@@ -22,6 +21,7 @@ export default function Home() {
         <ContactSection />
       </main>
       <Footer />
+      <BottomDock />
     </div>
   );
 }
